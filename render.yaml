@@ -20,3 +20,5 @@ services:
         sync: false
       - key: CHAT_DAILY_CAP
         value: "400"
+      - key: REPO_URL
+        value: https://github.com/hammakordani/musee-reussites-mcp
