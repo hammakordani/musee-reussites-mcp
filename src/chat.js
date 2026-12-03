@@ -2,9 +2,8 @@
 // The browser never sees the Anthropic key nor the MCP key.
 import Anthropic from "@anthropic-ai/sdk";
 import { chatWithOpenAICompatible } from "./chat-openai.js";
+import { PUBLIC_URL, VISITOR_KEY } from "./config.js"; // PUBLIC_URL must be reachable by Anthropic
 
-const PUBLIC_URL = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL; // must be reachable by Anthropic
-const VISITOR_KEY = process.env.MCP_VISITOR_KEY || "visiteur-dev-key";
 const DAILY_CAP = Number(process.env.CHAT_DAILY_CAP || 400); // protects the API key budget
 
 const SYSTEM = `Tu es « Nova », guide du Musée des réussites de l'Humanité (2006-2046), une voyageuse revenue de 2046.
@@ -49,10 +48,16 @@ export async function chatHandler(req, res) {
 
   used++;
 
+  // The visitor's own screen: Nova can open exhibits on it.
+  const screen = /^[A-Z2-9]{6}$/.test(req.body?.screen) ? req.body.screen : null;
+  const system = screen
+    ? `${SYSTEM}\nLe code écran du visiteur est ${screen}. Quand il veut voir une exposition, ouvre-la avec guide_screen (une seule par réponse), sans jamais afficher le code.`
+    : SYSTEM;
+
   // Option B: any OpenAI-compatible model (Gemini, Groq…) + our server acting as MCP client.
   if (!useClaude()) {
     try {
-      const r = await chatWithOpenAICompatible(SYSTEM, messages);
+      const r = await chatWithOpenAICompatible(system, messages);
       return res.json({ reply: r.reply || "(Nova a agi sur le site sans commentaire.)", tools: r.tools });
     } catch (err) {
       console.error("chat error:", err?.status, err?.message);
@@ -70,7 +75,7 @@ export async function chatHandler(req, res) {
       model: "claude-opus-5-5",
       max_tokens: 4000,
       output_config: { effort: "low" },
-      system: SYSTEM,
+      system,
       messages,
       betas: ["mcp-client-2025-11-20", "server-side-fallback-2026-07-01"],
       fallbacks: "default",

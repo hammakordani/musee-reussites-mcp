@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Visite guidée</title>
+<style>
+  :root { color-scheme: light dark; --ink: #14203a; --muted: #52607a; --bg: #f4f8fc; --line: #c9d6e6; --accent: #0e7490; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e2e8f0; --muted: #9fb0c8; --bg: #070b1a; --line: #24405a; --accent: #67e8f9; } }
+  [data-theme=light] { --ink: #14203a; --muted: #52607a; --bg: #f4f8fc; --line: #c9d6e6; --accent: #0e7490; }
+  [data-theme=dark] { --ink: #e2e8f0; --muted: #9fb0c8; --bg: #070b1a; --line: #24405a; --accent: #67e8f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
+  li { padding: 0 0 14px; }
+  b { color: var(--accent); margin-right: 6px; }
+  button { font: inherit; font-size: 13px; margin: 6px 6px 0 0; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--accent); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<h1>Votre visite du musée</h1>
+<p id="info" role="status">Nova prépare le parcours…</p>
+<ol id="stops"></ol>
+<script>
+  // MCP Apps view: JSON-RPC with the AI client through postMessage (no dependency, no network).
+  let next = 1;
+  const waiting = new Map();
+  const post = (m) => parent.postMessage({ jsonrpc: "2.0", ...m }, "*");
+  const request = (method, params) => new Promise((ok, ko) => { waiting.set(next, { ok, ko }); post({ id: next++, method, params }); });
+  const theme = (c) => c?.theme && (document.documentElement.dataset.theme = c.theme);
+
+  // Clients differ: some expect a list of content blocks, others a single block.
+  const say = (text) => {
+    const block = { type: "text", text };
+    return request("ui/message", { role: "user", content: [block] }).catch(() => request("ui/message", { role: "user", content: block })).catch(() => {});
+  };
+
+  function button(label, onclick) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.onclick = onclick;
+    return b;
+  }
+  function show(result) {
+    const text = result?.content?.find((c) => c.type === "text")?.text ?? "";
+    let tour;
+    try { tour = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch { return; }
+    document.getElementById("info").textContent = `${tour.durationMinutes} min, parcours ${tour.profile}, ${tour.stops.length} étapes`;
+    document.getElementById("stops").replaceChildren(...tour.stops.map((s) => {
+      const li = document.createElement("li"), year = document.createElement("b");
+      year.textContent = s.year;
+      li.append(year, s.title, document.createElement("br"),
+        button("Raconte-moi", () => say(`Raconte-moi l'exposition ${s.exhibitId}.`)));
+      if (s.museumUrl) li.append(button("Ouvrir dans le musée", () => request("ui/open-link", { url: s.museumUrl }).catch(() => {})));
+      return li;
+    }));
+  }
+  addEventListener("message", ({ source, data: m }) => {
+    if (source !== parent || m?.jsonrpc !== "2.0") return;
+    if (m.method === "ui/notifications/tool-result") show(m.params);
+    else if (m.method === "ui/notifications/host-context-changed") theme(m.params);
+    else if (m.method === "ui/resource-teardown" || m.method === "ping") post({ id: m.id, result: {} });
+    else if (waiting.has(m.id)) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.ko(m.error) : w.ok(m.result); }
+  });
+  const info = { name: "carte-visite", version: "1.0.0" };
+  request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: info, clientInfo: info, appCapabilities: {}, capabilities: {} }).then((r) => {
+    theme(r?.hostContext);
+    post({ method: "ui/notifications/initialized", params: {} });
+    new ResizeObserver(() => post({ method: "ui/notifications/size-changed", params: { width: document.documentElement.scrollWidth, height: document.body.offsetHeight } })).observe(document.body);
+  });
+</script>
+</body>
+</html>

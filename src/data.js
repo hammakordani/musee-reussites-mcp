@@ -4,6 +4,7 @@
 // Dynamic state (memories, testimonies, tours, bookings, proposals, audit) lives in data/db.json.
 import { randomUUID, createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { looksLikeInjection } from "./security.js";
 
 const DB_FILE = process.env.DB_FILE || "data/db.json";
 const content = JSON.parse(readFileSync(new URL("../museum/content.json", import.meta.url), "utf8"));
@@ -86,6 +87,24 @@ const CATALOGUE = [
 ];
 for (const e of CATALOGUE) e.tags = [e.room, e.kind, e.type];
 
+// ---------------- Text matching (accents ignored, whole-word starts, everyday words -> room) ----------------
+const fold = (t) => String(t ?? "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+const ROOM_WORDS = {
+  ai: ["ia", "ai", "intelligence artificielle", "artificial intelligence"],
+  robotics: ["robot", "robots", "robotique", "robotics"],
+  space: ["espace", "spatial", "space", "astronomie", "planetes"],
+  medicine: ["sante", "medecine", "medical", "health", "medicine"],
+  energy: ["energie", "ecologie", "environnement", "climat", "energy", "climate"],
+  "galerie-futur": ["futur", "future"],
+};
+function matches(e, term) {
+  const t = fold(term).trim();
+  if (!t) return true;
+  if (ROOM_WORDS[e.room]?.includes(t)) return true;
+  const hay = ` ${fold([e.id, e.title, e.titleEn, e.summary, e.summaryEn, e.details, e.detailsEn, ...e.tags].join(" ")).replace(/[^a-z0-9]+/g, " ")} `;
+  return t.replace(/[^a-z0-9]+/g, " ").split(" ").filter(Boolean).every((w) => hay.includes(w.length < 4 ? ` ${w} ` : ` ${w.replace(/s$/, "")}`));
+}
+
 // Future items start with different memory levels (stable per id) so some are already fading.
 const seedMemory = (id) => 15 + (createHash("sha1").update(id).digest()[0] % 76);
 
@@ -166,13 +185,12 @@ export function listRooms() {
 }
 
 export function searchExhibits({ query = "", room, type, fromYear, toYear, limit = 10 } = {}) {
-  const q = query.toLowerCase();
   return allExhibits()
     .filter((e) => !room || e.room === room)
     .filter((e) => !type || e.type === type)
     .filter((e) => !fromYear || e.year >= fromYear)
     .filter((e) => !toYear || e.year <= toYear)
-    .filter((e) => !q || [e.title, e.titleEn, e.summary, e.details, e.detailsEn, ...e.tags].join(" ").toLowerCase().includes(q))
+    .filter((e) => matches(e, query))
     .sort((a, b) => a.year - b.year)
     .slice(0, limit)
     .map((e) => ({ id: e.id, title: e.title, year: e.year, yearLabel: e.yearLabel, room: e.room, type: e.type, memory: currentMemory(e) }));
@@ -192,7 +210,7 @@ export function listProposals(status = "en_attente") {
 }
 
 // Public audit view: personal data masked (RGPD), only what's needed to show the AI's actions.
-const PERSONAL = new Set(["name", "author", "testimony", "summary"]);
+const PERSONAL = new Set(["name", "author", "testimony", "title", "summary", "code", "comment"]);
 const mask = (v) => (typeof v === "string" && v.length > 1 ? v[0] + "•".repeat(Math.min(6, v.length - 1)) : v);
 export function getAuditLog(limit = 50) {
   return db.auditLog
@@ -224,13 +242,15 @@ const PROFILES = {
 export function createTour({ interests = [], durationMinutes = 30, profile = "standard", accessibility = [] }) {
   const p = PROFILES[profile] ?? PROFILES.standard;
   const maxStops = Math.max(2, Math.min(12, Math.floor(durationMinutes / p.perStop)));
-  const terms = interests.map((i) => i.toLowerCase());
-  const stops = allExhibits()
-    .map((e) => {
-      const hay = [e.title, e.titleEn, e.summary, e.details, ...e.tags, ROOMS.find((r) => r.id === e.room)?.name ?? ""].join(" ").toLowerCase();
-      return { e, score: terms.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0) + (e.kind === "exposition" ? 0.2 : 0) + Math.random() * 0.1 };
-    })
-    .sort((a, b) => b.score - a.score)
+  const scored = allExhibits().map((e) => ({
+    e,
+    hits: interests.filter((t) => t && matches(e, t)).length,
+    bonus: (e.kind === "exposition" ? 0.5 : 0) + Math.random() * 0.4,
+  }));
+  // Stay on topic when the museum has enough to show about it.
+  const onTopic = scored.filter((x) => x.hits);
+  const stops = (onTopic.length >= 2 ? onTopic : scored)
+    .sort((a, b) => b.hits + b.bonus - a.hits - a.bonus)
     .slice(0, maxStops)
     .map((x) => x.e)
     .sort((a, b) => a.year - b.year); // chronological walk from 2006 to 2046
@@ -273,6 +293,8 @@ export function restoreMemory({ exhibitId, testimony, author }) {
   const e = findExhibit(exhibitId);
   if (!e) return { error: "Exposition introuvable." };
   if (e.type !== "futur") return { error: "Cette exposition parle du passé : sa mémoire ne s'efface pas." };
+  // Testimonies are public and read by AIs: suspicious ones are refused.
+  if (looksLikeInjection(`${testimony} ${author}`)) return { error: "Témoignage refusé : il ressemble à une instruction pour une IA, pas à un souvenir." };
   const before = currentMemory(e);
   const gain = Math.min(40, 10 + Math.floor(testimony.length / 10));
   const after = Math.min(100, before + gain);

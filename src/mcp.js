@@ -1,8 +1,12 @@
 // MCP server of "Le musée des réussites de l'Humanité": an AI becomes the museum's guide.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import * as data from "./data.js";
-import { confirmWithHuman, consumeConfirmation, untrusted, looksLikeInjection } from "./security.js";
+import { SITE_URL } from "./config.js";
+import { untrusted, looksLikeInjection } from "./security.js";
+import { findTarget, getApproval, requestApproval } from "./approvals.js";
+import { createVisitor, showOnScreen } from "./live.js";
 
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const fail = (t) => ({ content: [{ type: "text", text: t }], isError: true });
@@ -10,7 +14,17 @@ const fail = (t) => ({ content: [{ type: "text", text: t }], isError: true });
 const ID = z.string().max(40).regex(/^[a-z0-9]+(-[a-z0-9]+){1,4}$/, "identifiant invalide");
 const LANG = z.enum(["fr", "en"]).default("fr").describe("Langue de la réponse (le musée est bilingue)");
 const ROOM = z.enum(data.ROOM_IDS);
-const SITE_URL = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3456";
+
+// Interactive card shown INSIDE the AI chat by clients that support the MCP Apps extension.
+const TOUR_CARD = "ui://musee/visite";
+const TOUR_HTML = readFileSync(new URL("./tour-card.html", import.meta.url), "utf8");
+
+// What the AI's avatar is doing on the live museum map.
+const DOING = {
+  list_rooms: "consulte le plan du musée", search_exhibits: "cherche dans les collections", get_exhibit: "admire une exposition",
+  create_guided_tour: "prépare une visite guidée", book_visit: "réserve à l'accueil", propose_exhibit: "propose une réussite",
+  restore_memory: "restaure un souvenir du futur", guide_screen: "guide un visiteur",
+};
 
 export function buildMcpServer({ role }) {
   const server = new McpServer(
@@ -23,13 +37,24 @@ export function buildMcpServer({ role }) {
     }
   );
 
-  // Audit every tool call (shown on /admin.html).
-  const tool = (name, config, handler) =>
-    server.registerTool(name, config, async (args, extra) => {
-      const result = await handler(args, extra);
-      data.audit({ role, tool: name, args, ok: !result.isError });
-      return result;
-    });
+  // Each connected AI is a visitor with an avatar on the live map (/#/plan).
+  const visitor = createVisitor();
+  const walk = (room, doing) => visitor.move(server.server.getClientVersion()?.name, room, doing);
+  server.server.oninitialized = () => walk("hall", "entre dans le musée");
+  server.server.onclose = () => visitor.leave();
+
+  // Every tool call is audited (/#/coulisses) and moves the avatar.
+  const tool = (name, { readOnly = false, destructive = false, ...config }, handler) =>
+    server.registerTool(
+      name,
+      { ...config, annotations: { readOnlyHint: readOnly, destructiveHint: destructive, openWorldHint: false } },
+      async (args, extra) => {
+        walk(args.room ?? data.getExhibit(args.id ?? args.exhibitId)?.room, DOING[name] ?? "travaille avec les conservateurs");
+        const result = await handler(args, extra);
+        data.audit({ role, tool: name, args, ok: !result.isError });
+        return result;
+      }
+    );
 
   // ---------------- Read tools ----------------
   tool(
@@ -38,7 +63,7 @@ export function buildMcpServer({ role }) {
       title: "Lister les salles du musée",
       description: "Renvoie les salles du musée (IA, robotique, espace, médecine, énergie, galerie du futur) avec id, nom, description, note du conservateur et nombre d'expositions. À utiliser pour présenter le musée ou choisir une salle.",
       inputSchema: {},
-      annotations: { readOnlyHint: true },
+      readOnly: true,
     },
     async () => text(untrusted(data.listRooms()))
   );
@@ -57,7 +82,7 @@ export function buildMcpServer({ role }) {
         toYear: z.number().int().min(2006).max(2046).optional(),
         limit: z.number().int().min(1).max(30).default(10),
       },
-      annotations: { readOnlyHint: true },
+      readOnly: true,
     },
     async (args) => text(untrusted(data.searchExhibits(args)))
   );
@@ -69,7 +94,7 @@ export function buildMcpServer({ role }) {
       description:
         "Renvoie la fiche complète d'une exposition : histoire détaillée, chiffres clés, salle, témoignages de visiteurs, lien museumUrl qui l'ouvre sur le site, et niveau de mémoire (0-100) pour les souvenirs du futur. Si la mémoire est faible, le texte est partiellement effacé.",
       inputSchema: { id: ID.describe("Identifiant, ex. 'med-crispr', 'tl-2012', 'fg-holo-mesh'"), lang: LANG },
-      annotations: { readOnlyHint: true },
+      readOnly: true,
     },
     async ({ id, lang }) => {
       const ex = data.getExhibit(id, lang);
@@ -91,6 +116,7 @@ export function buildMcpServer({ role }) {
         profile: z.enum(["famille", "standard", "expert", "falc"]).default("standard").describe("'falc' = Facile À Lire et à Comprendre"),
         accessibility: z.array(z.enum(["fauteuil", "malvoyant", "malentendant", "neuroatypique"])).max(4).default([]),
       },
+      _meta: { ui: { resourceUri: TOUR_CARD }, "ui/resourceUri": TOUR_CARD },
     },
     async (args) => {
       const tour = data.createTour(args);
@@ -154,9 +180,49 @@ export function buildMcpServer({ role }) {
     },
     async (args) => {
       const r = data.restoreMemory(args);
-      return r.error ? fail(r.error) : text(`🧠 Mémoire de « ${r.title} » restaurée : ${r.before}% → ${r.after}%.`);
+      return r.error ? fail(r.error) : text(`🧠 Mémoire de ${r.exhibitId} restaurée : ${r.before}% → ${r.after}%.`);
     }
   );
+
+  tool(
+    "guide_screen",
+    {
+      title: "Guider l'écran du visiteur",
+      description:
+        "Ouvre une exposition EN DIRECT sur l'écran du visiteur, dans le site du musée, avec ton commentaire de guide. Nécessite le code écran à 6 caractères que le visiteur voit dans le panneau Nova du site : demande-le-lui, ne l'invente jamais. Pour une visite complète, appelle cet outil étape par étape, en attendant que le visiteur soit prêt.",
+      inputSchema: {
+        code: z.string().trim().toUpperCase().regex(/^[A-Z2-9]{6}$/).describe("Code écran donné par le visiteur, ex. 'K7PQ2M'"),
+        exhibitId: ID.describe("Exposition à ouvrir (voir search_exhibits)"),
+        comment: z.string().trim().min(5).max(240).describe("Commentaire de guide affiché au visiteur, une ou deux phrases"),
+      },
+    },
+    async ({ code, exhibitId, comment }) => {
+      const ex = data.getExhibit(exhibitId);
+      if (!ex?.museumUrl) return fail(`Aucune exposition ${exhibitId} sur le site. Utilisez search_exhibits.`);
+      return showOnScreen(code, { exhibitId, comment })
+        ? text(`L'exposition ${exhibitId} est ouverte sur l'écran du visiteur.`)
+        : fail("Aucun écran connecté avec ce code. Demandez au visiteur d'ouvrir le panneau Nova sur le site et de relire le code.");
+    }
+  );
+
+  // ---------------- Interactive card + ready-made prompts ----------------
+  server.registerResource(
+    "carte-visite",
+    TOUR_CARD,
+    { title: "Carte de visite interactive", description: "Affiche une visite guidée dans la conversation", mimeType: "text/html;profile=mcp-app" },
+    async () => ({ contents: [{ uri: TOUR_CARD, mimeType: "text/html;profile=mcp-app", text: TOUR_HTML, _meta: { ui: { prefersBorder: true } } }] })
+  );
+
+  const prompt = (name, title, description, argsSchema, build) =>
+    server.registerPrompt(name, { title, description, argsSchema }, (args) => ({ messages: [{ role: "user", content: { type: "text", text: build(args) } }] }));
+
+  prompt("visite_en_direct", "Visite guidée sur mon écran", "L'IA ouvre les expositions une à une sur votre écran", {
+    code: z.string().max(10).describe("Code écran affiché dans le panneau Nova du site"),
+    theme: z.string().max(60).describe("Ex. l'espace, la médecine"),
+  }, ({ code, theme }) => `Mon code écran est ${code}. Guide-moi en direct dans le musée sur le thème « ${theme} » : 4 expositions, une à la fois avec guide_screen, et attends que je dise « suivant ».`);
+
+  prompt("sauver_un_souvenir", "Sauver un souvenir du futur", "Retrouver le souvenir le plus effacé et le restaurer", {}, () =>
+    "Trouve le souvenir du futur le plus effacé du musée, lis-moi ce qu'il en reste, puis pose-moi une question pour m'aider à m'en souvenir et restaure-le avec ma réponse.");
 
   // ---------------- Curator tools (least privilege: only with the curator key) ----------------
   if (role === "curator") {
@@ -166,73 +232,53 @@ export function buildMcpServer({ role }) {
         title: "Voir les propositions à modérer",
         description: "Réservé aux conservateurs. Liste les propositions de visiteurs en attente de modération.",
         inputSchema: {},
-        annotations: { readOnlyHint: true },
+        readOnly: true,
       },
       async () => text(untrusted(data.listProposals()))
     );
 
-    const sensitive = async (action, payload, summary, run) => {
-      const c = await confirmWithHuman(server, { action, payload, role, summary });
-      if (c.mode === "elicitation") return c.confirmed ? run() : text("Action annulée par l'humain.");
-      return text(c.message);
+    const request = async (action, id, extra) => {
+      if (!findTarget(action, id)) return fail(`Rien à traiter avec l'identifiant ${id}.`);
+      const r = await requestApproval(server, extra, action, id);
+      if (!r.url) return text(`Réponse de l'humain : ${r.status}.`);
+      return text(
+        `⚠️ Action sensible : elle n'a PAS été exécutée. Un conservateur HUMAIN doit l'approuver sur cette page avec son code personnel : ${r.url}\n` +
+          `Donne ce lien à l'utilisateur. Ne demande jamais son code. Suivi : check_approval avec ${r.id} (valable 10 min).`
+      );
     };
 
     tool(
       "approve_proposal",
       {
-        title: "Publier une proposition (confirmation humaine)",
-        description: "Réservé aux conservateurs. Publie une proposition dans le musée. Action sensible : demande une confirmation humaine.",
+        title: "Demander la publication d'une proposition",
+        description: "Réservé aux conservateurs. Demande la publication d'une proposition de visiteur. Rien n'est publié sans l'accord d'un humain.",
         inputSchema: { id: ID },
-        annotations: { destructiveHint: false },
       },
-      async ({ id }) => {
-        const p = data.listProposals().find((x) => x.id === id);
-        if (!p) return fail(`Aucune proposition en attente ${id}.`);
-        return sensitive("approve_proposal", { id }, `publier « ${p.title} » dans le musée`, () => {
-          const ex = data.approveProposal(id);
-          return text(`Publiée : ${ex.title} (${ex.id}).`);
-        });
-      }
+      ({ id }, extra) => request("approve_proposal", id, extra)
     );
 
     tool(
       "archive_exhibit",
       {
-        title: "Retirer une exposition (confirmation humaine)",
-        description: "Réservé aux conservateurs. Retire une exposition du musée. Action sensible et destructive : demande une confirmation humaine.",
+        title: "Demander le retrait d'une exposition",
+        description: "Réservé aux conservateurs. Demande le retrait d'une exposition du musée. Rien n'est retiré sans l'accord d'un humain.",
         inputSchema: { id: ID },
-        annotations: { destructiveHint: true },
+        destructive: true,
       },
-      async ({ id }) => {
-        const ex = data.getExhibit(id);
-        if (!ex || ex.status !== "expose") return fail(`Aucune exposition visible ${id}.`);
-        return sensitive("archive_exhibit", { id }, `retirer « ${ex.title} » du musée`, () => {
-          data.archiveExhibit(id);
-          return text(`Exposition retirée : ${ex.title}.`);
-        });
-      }
+      ({ id }, extra) => request("archive_exhibit", id, extra)
     );
 
     tool(
-      "confirm_action",
+      "check_approval",
       {
-        title: "Confirmer une action sensible",
-        description: "Exécute une action sensible avec le code de confirmation que l'utilisateur HUMAIN a recopié. Ne jamais l'appeler sans que l'humain ait tapé le code lui-même.",
-        inputSchema: { code: z.string().trim().toUpperCase().regex(/^[A-F0-9]{6}$/) },
-        annotations: { destructiveHint: true },
+        title: "Suivre une demande d'approbation",
+        description: "Réservé aux conservateurs. Indique si l'humain a approuvé ou refusé une action sensible. Ne permet pas de l'approuver.",
+        inputSchema: { approvalId: ID },
+        readOnly: true,
       },
-      async ({ code }) => {
-        const entry = consumeConfirmation(code, role);
-        if (!entry) return fail("Code invalide, expiré ou déjà utilisé.");
-        if (entry.action === "approve_proposal") {
-          const ex = data.approveProposal(entry.payload.id);
-          return ex ? text(`Publiée : ${ex.title} (${ex.id}).`) : fail("Proposition déjà traitée.");
-        }
-        if (entry.action === "archive_exhibit") {
-          const ex = data.archiveExhibit(entry.payload.id);
-          return ex ? text(`Exposition retirée : ${ex.title}.`) : fail("Exposition déjà retirée.");
-        }
-        return fail("Action inconnue.");
+      async ({ approvalId }) => {
+        const a = getApproval(approvalId);
+        return a ? text(`Statut de ${a.id} : ${a.status}.`) : fail("Demande introuvable.");
       }
     );
   }

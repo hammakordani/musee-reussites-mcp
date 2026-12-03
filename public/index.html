@@ -17,6 +17,7 @@
         <li><a href="#/salles">Salles</a></li>
         <li><a href="#/frise">Frise</a></li>
         <li><a href="#/ia">Visiter avec une IA</a></li>
+        <li><a href="#/plan">IA en visite</a></li>
         <li><a href="#/coulisses">Coulisses</a></li>
       </ul>
     </nav>
@@ -33,26 +34,7 @@
     <p><a href="#/ia">Serveur MCP</a> · <a href="https://github.com" id="repo-link">Code source</a></p>
   </footer>
 
-  <!-- Guide IA -->
-  <button type="button" id="chat-open" class="chat-fab" aria-expanded="false" aria-controls="chat">💬 Demander à Nova</button>
-  <section id="chat" class="chat" hidden aria-labelledby="chat-title">
-    <header>
-      <h2 id="chat-title">Nova, guide venue de 2046</h2>
-      <button type="button" id="chat-close" aria-label="Fermer le guide">✕</button>
-    </header>
-    <div id="chat-log" class="chat-log" aria-live="polite"></div>
-    <div class="chat-suggest" id="chat-suggest">
-      <button type="button">Prépare-moi une visite de 20 min sur l'espace pour ma famille</button>
-      <button type="button">Quels souvenirs du futur sont en train de s'effacer ?</button>
-      <button type="button">Réserve la nocturne de demain pour 3 personnes au nom de Sam</button>
-    </div>
-    <form id="chat-form">
-      <label for="chat-input" class="sr">Votre question</label>
-      <input id="chat-input" maxlength="500" autocomplete="off" placeholder="Posez votre question…" required>
-      <button type="submit">Envoyer</button>
-    </form>
-  </section>
-
+  <script src="widget.js" defer></script>
   <script src="app.js" type="module"></script>
 </body>
 </html>

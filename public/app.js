@@ -9,6 +9,7 @@ const api = async (path, opts) => {
 const main = $("#main");
 let config = { chat: false, mcpUrl: location.origin + "/mcp" };
 let refreshTimer;
+let live; // EventSource of the live map
 
 // ---------------- Accessibility toggles (remembered per visitor) ----------------
 for (const [id, cls] of [["btn-text", "big"], ["btn-dys", "dys"]]) {
@@ -136,15 +137,50 @@ const pages = {
         <tr><td><code>book_visit</code></td><td>Réserve un créneau (30 places max)</td><td>Action</td></tr>
         <tr><td><code>propose_exhibit</code></td><td>Propose une réussite (file de modération)</td><td>Action</td></tr>
         <tr><td><code>restore_memory</code></td><td>Restaure un souvenir du futur grâce à un témoignage</td><td>Action</td></tr>
+        <tr><td><code>guide_screen</code></td><td>Ouvre une exposition en direct sur l'écran du visiteur</td><td>Action</td></tr>
         <tr><td><code>approve_proposal</code>, <code>archive_exhibit</code></td><td>Conservateurs uniquement, confirmation humaine obligatoire</td><td>Sensible</td></tr>
       </tbody></table></div>
       <div class="panel"><h2>Sécurité</h2><ul>
         <li><strong>Authentification + moindre privilège</strong> : clé visiteur ≠ clé conservateur ; les outils sensibles n'existent même pas pour un visiteur.</li>
         <li><strong>Validation des entrées</strong> : chaque paramètre est typé et borné (zod).</li>
-        <li><strong>Confirmation humaine</strong> : fenêtre native du client (élicitation MCP) ou code à usage unique que l'humain doit recopier.</li>
+        <li><strong>Confirmation humaine</strong> : fenêtre native du client (élicitation MCP) ou page de validation protégée par un code que l'IA ne voit jamais.</li>
         <li><strong>Anti-injection de prompt</strong> : les textes des visiteurs sont balisés comme données non fiables et les tentatives sont signalées.</li>
         <li><strong>Limitation de débit</strong> et <strong>journal d'audit</strong> public : <a href="#/coulisses">voir les coulisses</a>.</li>
       </ul></div>`;
+  },
+
+  async "/plan"() {
+    const rooms = await api("/api/rooms");
+    setTimeout(startMap);
+    return `<h1>Les IA qui visitent le musée</h1>
+      <p class="lead">Chaque IA branchée au serveur MCP est un vrai visiteur. Elle se déplace ici, en direct, quand elle utilise le musée.</p>
+      <div class="map" id="map">
+        <section class="hall" data-room="hall"><h2>Hall d'entrée</h2></section>
+        ${rooms.map((r) => `<section data-room="${esc(r.id)}"><h2><a href="#/salle/${esc(r.id)}">${esc(r.name)}</a></h2></section>`).join("")}
+      </div>
+      <p id="map-empty">Personne pour l'instant. <a href="#/ia">Branchez votre IA</a> ou <button class="btn" type="button" data-open-chat>parlez à Nova</button>.</p>
+      <ul id="map-list" aria-live="polite"></ul>`;
+  },
+
+  async "/validation/:id"(id) {
+    let a;
+    try { a = await api(`/api/approvals/${encodeURIComponent(id)}`); } catch { return `<h1>Demande introuvable</h1><p>Elle a peut-être expiré. Demandez à votre IA d'en créer une nouvelle.</p>`; }
+    const done = { approuvee: "Action approuvée et exécutée.", refusee: "Action refusée. Rien n'a été modifié.", expiree: "Demande expirée. Rien n'a été modifié.", deja_traitee: "Cet élément avait déjà été traité." }[a.status];
+    return `<h1>Une IA demande votre accord</h1>
+      <article class="panel">
+        <p><strong>${esc(a.label)}</strong></p>
+        <h2>${esc(a.target.title ?? a.target.id)}</h2>
+        <p>${esc(a.target.summary)}</p>
+        <p class="meta">${esc([a.target.year, a.target.author && `proposé par ${a.target.author}`].filter(Boolean).join(" · "))}</p>
+        ${a.suspicious ? `<p class="alert">🛡️ Ce texte ressemble à une tentative de manipulation d'IA. Nous conseillons de refuser.</p>` : ""}
+      </article>
+      ${done ? `<p role="status"><strong>${done}</strong></p>` : `<form class="inline" id="approval">
+        <label for="pin">Votre code conservateur</label>
+        <input id="pin" type="password" required autocomplete="off">
+        <p class="meta">Ne donnez jamais ce code à une IA.</p>
+        <div><button class="btn primary" value="yes">Approuver</button> <button class="btn" value="no">Refuser</button></div>
+        <p id="approval-msg" role="alert"></p>
+      </form>`}`;
   },
 
   async "/coulisses"() {
@@ -170,6 +206,7 @@ async function render(silent = false) {
     const m = path.match(re);
     if (m) { try { html = await fn(...m.slice(1).map(decodeURIComponent)); } catch (e) { html = `<h1>Oups</h1><p>${esc(e.message)}</p>`; } break; }
   }
+  live?.close();
   main.innerHTML = html ?? notFound();
   document.querySelectorAll(".top nav a").forEach((a) => (path.startsWith(a.getAttribute("href").slice(1)) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   const title = $("h1", main)?.textContent;
@@ -179,7 +216,8 @@ async function render(silent = false) {
 }
 
 function bindPage() {
-  main.querySelectorAll("[data-open-chat]").forEach((b) => (b.onclick = openChat));
+  main.querySelectorAll("[data-open-chat]").forEach((b) => (b.onclick = () => dispatchEvent(new Event("nova-open"))));
+  bindApproval();
   const f = $("#mem-form");
   if (f) f.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -192,52 +230,45 @@ function bindPage() {
   };
 }
 
-// ---------------- Chat with Nova (Claude + our MCP server) ----------------
-const chat = $("#chat"), fab = $("#chat-open"), log = $("#chat-log");
-const history = [];
-function openChat() { chat.hidden = false; fab.hidden = true; fab.setAttribute("aria-expanded", "true"); $("#chat-input").focus(); }
-fab.onclick = openChat;
-$("#chat-close").onclick = () => { chat.hidden = true; fab.hidden = false; fab.setAttribute("aria-expanded", "false"); fab.focus(); };
-document.addEventListener("keydown", (e) => e.key === "Escape" && !chat.hidden && $("#chat-close").click());
-
-function addMsg(role, textContent, tools = []) {
-  const div = document.createElement("div");
-  div.className = `msg ${role}`;
-  if (tools.length) div.innerHTML = `<div class="tools" aria-label="Outils utilisés">${tools.map((t) => `<span>🔧 ${esc(t.name)}</span>`).join("")}</div>`;
-  const p = document.createElement("div");
-  // Turn museum links into real links, everything else stays plain text.
-  p.innerHTML = esc(textContent)
-    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>") // minimal Markdown, applied AFTER escaping
-    .replace(/`(exp-\d{3})`/g, '<a href="#/expo/$1"><code>$1</code></a>')
-    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
-    .replace(/(^|\s)\((exp-\d{3})\)/g, '$1(<a href="#/expo/$2">$2</a>)')
-    .replace(/(https?:\/\/[^\s<)]+?)([.,;!?]?)(?=\s|$|<)/g, (m, u, punct) => `<a href="${u}">${u}</a>${punct}`);
-  div.appendChild(p);
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
-  return div;
+function bindApproval() {
+  const f = $("#approval");
+  if (f) f.onsubmit = async (ev) => {
+    ev.preventDefault();
+    try {
+      await api(`/api/approvals/${location.hash.split("/").pop()}`, { method: "POST", body: JSON.stringify({ pin: $("#pin").value, approve: ev.submitter?.value === "yes" }) });
+      render(true);
+    } catch (e) { $("#approval-msg").textContent = e.message; }
+  };
 }
 
-async function send(text) {
-  if (!text.trim()) return;
-  $("#chat-suggest").hidden = true;
-  addMsg("user", text);
-  history.push({ role: "user", content: text });
-  const wait = addMsg("bot", "Nova consulte les archives du futur…");
-  try {
-    const r = await api("/api/chat", { method: "POST", body: JSON.stringify({ messages: history }) });
-    wait.remove();
-    addMsg("bot", r.reply, r.tools);
-    history.push({ role: "assistant", content: r.reply });
-    if (r.tools.some((t) => !["list_rooms", "search_exhibits", "get_exhibit"].includes(t.name))) render(true); // site reflects AI actions live
-  } catch (e) {
-    wait.remove();
-    history.pop();
-    addMsg("bot", e.status === 503 ? "Nova n'est pas branchée sur ce serveur. Vous pouvez la remplacer par votre propre IA : voir « Visiter avec une IA »." : e.message);
-  }
+// ---------------- Live map: one avatar per connected AI ----------------
+function startMap() {
+  const map = $("#map");
+  if (!map) return;
+  live = new EventSource("/api/live");
+  live.addEventListener("presence", (ev) => {
+    const list = JSON.parse(ev.data);
+    const seen = new Set(list.map((v) => v.id));
+    map.querySelectorAll(".ai").forEach((el) => seen.has(el.dataset.id) || el.remove());
+    const perRoom = {};
+    for (const v of list) {
+      const room = map.querySelector(`[data-room="${CSS.escape(v.room)}"]`) ?? map.firstElementChild;
+      const n = (perRoom[v.room] = (perRoom[v.room] ?? -1) + 1);
+      let el = map.querySelector(`.ai[data-id="${CSS.escape(v.id)}"]`);
+      if (!el) {
+        el = Object.assign(document.createElement("div"), { className: "ai" });
+        el.dataset.id = v.id;
+        el.setAttribute("aria-hidden", "true"); // the list below says the same thing in text
+        map.append(el);
+      }
+      el.innerHTML = `<span>${esc(v.face)}</span><small>${esc(v.name)}</small>`;
+      el.style.left = `${room.offsetLeft + 14 + (n % 3) * 78}px`;
+      el.style.top = `${room.offsetTop + 58 + (Math.floor(n / 3) % 2) * 20}px`;
+    }
+    $("#map-empty").hidden = list.length > 0;
+    $("#map-list").innerHTML = list.map((v) => `<li>${esc(v.face)} <strong>${esc(v.name)}</strong> ${esc(v.doing)}</li>`).join("");
+  });
 }
-$("#chat-form").onsubmit = (e) => { e.preventDefault(); const i = $("#chat-input"); send(i.value); i.value = ""; };
-$("#chat-suggest").querySelectorAll("button").forEach((b) => (b.onclick = () => send(b.textContent)));
 
 // ---------------- Boot ----------------
-api("/api/config").then((c) => { config = c; if (c.repo) $("#repo-link").href = c.repo; }).catch(() => {}).finally(() => { window.addEventListener("hashchange", () => render()); render(true); });
+api("/api/config").then((c) => { config = c; if (c.repo) $("#repo-link").href = c.repo; }).catch(() => {}).finally(() => { window.addEventListener("hashchange", () => render()); window.addEventListener("nova-reply", () => location.hash !== "#/plan" && !document.activeElement?.closest?.("#main form") && render(true)); render(true); });

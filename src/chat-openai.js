@@ -4,6 +4,8 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
+import { PORT, VISITOR_KEY } from "./config.js";
+
 const PRESETS = {
   gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-3.5-flash-lite" },
   groq: { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
@@ -36,11 +38,10 @@ function cleanSchema(node) {
 let mcp; // shared MCP client session to our own server
 async function getMcp() {
   if (mcp) return mcp;
-  const port = process.env.PORT || 3456;
   const c = new Client({ name: "nova-guide", version: "1.0.0" });
   await c.connect(
-    new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
-      requestInit: { headers: { Authorization: `Bearer ${process.env.MCP_VISITOR_KEY || "visiteur-dev-key"}` } },
+    new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${PORT}/mcp`), {
+      requestInit: { headers: { Authorization: `Bearer ${VISITOR_KEY}` } },
     })
   );
   const { tools } = await c.listTools();
@@ -54,15 +55,22 @@ async function getMcp() {
   return mcp;
 }
 
+// Sessions expire when idle: reconnect once and retry (an expired session never ran the tool).
+async function callTool(name, args) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await (await getMcp()).client.callTool({ name, arguments: args });
+    } catch (e) {
+      const expired = e.code === 404 || /session|not connected/i.test(e.message);
+      if (!expired || attempt) throw e;
+      mcp = undefined;
+    }
+  }
+}
+
 export async function chatWithOpenAICompatible(system, messages) {
   const { apiKey, baseUrl, model } = llmConfig();
-  let session;
-  try {
-    session = await getMcp();
-  } catch (e) {
-    mcp = undefined;
-    throw e;
-  }
+  const { tools } = await getMcp();
   const convo = [{ role: "system", content: system }, ...messages];
   const used = [];
 
@@ -70,7 +78,7 @@ export async function chatWithOpenAICompatible(system, messages) {
     const r = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages: convo, tools: session.tools, tool_choice: "auto", max_tokens: 1200 }),
+      body: JSON.stringify({ model, messages: convo, tools, tool_choice: "auto", max_tokens: 1200 }),
     });
     if (!r.ok) {
       const body = await r.text();
@@ -88,10 +96,9 @@ export async function chatWithOpenAICompatible(system, messages) {
       used.push({ name: call.function.name, input: args });
       let out;
       try {
-        const res = await session.client.callTool({ name: call.function.name, arguments: args });
+        const res = await callTool(call.function.name, args);
         out = res.content?.map((c) => c.text).join("\n") || "";
       } catch (e) {
-        if (/session|not connected/i.test(e.message)) mcp = undefined;
         out = `Erreur : ${e.message}`;
       }
       convo.push({ role: "tool", tool_call_id: call.id, content: out.slice(0, 6000) });

@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Musée des réussites de l'Humanité — site + serveur MCP (Nuit de l'Info 2026, défi Cyberg)",
   "scripts": {
-    "test": "node test/smoke.mjs",
-    "start": "node src/server.js"
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -14,6 +14,6 @@
     "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.9"
   }
 }
