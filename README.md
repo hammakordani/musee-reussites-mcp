@@ -7,12 +7,12 @@ Il se visite **à pied** (le site web) **ou avec n'importe quelle IA** grâce à
 
 | | |
 |---|---|
-| 🌐 Site | `https://SITE_URL` |
-| 🤖 Serveur MCP (Streamable HTTP) | `https://SITE_URL/mcp` |
+| 🌐 Site | `https://musee-reussites.onrender.com` |
+| 🤖 Serveur MCP (Streamable HTTP) | `https://musee-reussites.onrender.com/mcp` |
 | 🔑 Clé visiteur (démo publique) | `visiteur-nuit-2026` |
 | 🔐 Clé conservateur | fournie au jury dans le rendu |
 | 💬 Guide IA intégré | bouton « Demander à Nova » en bas à droite du site |
-| 👀 Journal en direct des appels IA | `https://SITE_URL/#/coulisses` |
+| 👀 Journal en direct des appels IA | `https://musee-reussites.onrender.com/#/coulisses` |
 
 > Hébergement gratuit Render : si le site dormait, le premier chargement prend ~30 s. Les données de démo sont réinitialisées à chaque redémarrage.
 
@@ -26,21 +26,21 @@ Il se visite **à pied** (le site web) **ou avec n'importe quelle IA** grâce à
   "mcpServers": {
     "musee": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://SITE_URL/mcp", "--header", "Authorization:Bearer visiteur-nuit-2026"]
+      "args": ["-y", "mcp-remote", "https://musee-reussites.onrender.com/mcp", "--header", "Authorization:Bearer visiteur-nuit-2026"]
     }
   }
 }
 ```
 Claude Desktop : *Réglages → Développeur → Modifier la config*, collez le bloc, redémarrez. Clients avec support HTTP natif (Claude Code, VS Code…) :
 ```bash
-claude mcp add --transport http musee https://SITE_URL/mcp --header "Authorization: Bearer visiteur-nuit-2026"
+claude mcp add --transport http musee https://musee-reussites.onrender.com/mcp --header "Authorization: Bearer visiteur-nuit-2026"
 ```
 
 ### Sans IA : l'inspecteur officiel MCP
 ```bash
 npx @modelcontextprotocol/inspector
 ```
-Transport **Streamable HTTP**, URL `https://SITE_URL/mcp`, en-tête `Authorization: Bearer visiteur-nuit-2026`.
+Transport **Streamable HTTP**, URL `https://musee-reussites.onrender.com/mcp`, en-tête `Authorization: Bearer visiteur-nuit-2026`.
 
 ### Le guide Nova du site : interopérable avec n'importe quelle IA
 - **Claude** : le connecteur MCP de l'API Anthropic appelle directement notre serveur `/mcp` ([`src/chat.js`](src/chat.js)).
