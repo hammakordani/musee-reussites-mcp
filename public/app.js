@@ -203,7 +203,12 @@ function addMsg(role, textContent, tools = []) {
   if (tools.length) div.innerHTML = `<div class="tools" aria-label="Outils utilisés">${tools.map((t) => `<span>🔧 ${esc(t.name)}</span>`).join("")}</div>`;
   const p = document.createElement("div");
   // Turn museum links into real links, everything else stays plain text.
-  p.innerHTML = esc(textContent).replace(/(https?:\/\/[^\s<)]+|#\/(?:visite|expo)\/[a-z0-9-]+)/g, (u) => `<a href="${u}">${u}</a>`);
+  p.innerHTML = esc(textContent)
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>") // minimal Markdown, applied AFTER escaping
+    .replace(/`(exp-\d{3})`/g, '<a href="#/expo/$1"><code>$1</code></a>')
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/(^|\s)\((exp-\d{3})\)/g, '$1(<a href="#/expo/$2">$2</a>)')
+    .replace(/(https?:\/\/[^\s<)]+?)([.,;!?]?)(?=\s|$|<)/g, (m, u, punct) => `<a href="${u}">${u}</a>${punct}`);
   div.appendChild(p);
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
