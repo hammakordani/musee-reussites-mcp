@@ -42,8 +42,10 @@ npx @modelcontextprotocol/inspector
 ```
 Transport **Streamable HTTP**, URL `https://SITE_URL/mcp`, en-tête `Authorization: Bearer visiteur-nuit-2026`.
 
-### Via l'API Claude (c'est ce que fait le guide Nova du site)
-Le connecteur MCP de l'API Anthropic appelle notre serveur directement : voir [`src/chat.js`](src/chat.js).
+### Le guide Nova du site : interopérable avec n'importe quelle IA
+- **Claude** : le connecteur MCP de l'API Anthropic appelle directement notre serveur `/mcp` ([`src/chat.js`](src/chat.js)).
+- **Tout modèle compatible OpenAI** (Gemini, Groq/Llama, Mistral, OpenRouter, Ollama…) : notre serveur devient lui-même **client MCP** de son propre `/mcp`, donne les outils au modèle et exécute ses appels ([`src/chat-openai.js`](src/chat-openai.js)).
+On change d'IA avec une variable d'environnement, sans toucher au code : c'est l'intérêt d'un standard ouvert.
 
 ---
 
@@ -104,10 +106,10 @@ npm install
 npm start                 # http://localhost:3456  et  http://localhost:3456/mcp
 npm test                  # test de bout en bout avec le client MCP officiel
 ```
-Variables d'environnement : `MCP_VISITOR_KEY`, `MCP_CURATOR_KEY`, `ANTHROPIC_API_KEY` (guide Nova), `PUBLIC_URL` (URL publique, détectée automatiquement sur Render), `CHAT_DAILY_CAP`.
+Variables d'environnement : `MCP_VISITOR_KEY`, `MCP_CURATOR_KEY`, guide Nova : `LLM_PROVIDER` (`gemini`, `groq`, `mistral`, `openrouter`) + `LLM_API_KEY` (+ `LLM_MODEL`, `LLM_BASE_URL` facultatifs) **ou** `ANTHROPIC_API_KEY`, `PUBLIC_URL` (URL publique, détectée automatiquement sur Render), `CHAT_DAILY_CAP`.
 
 ### Déployer sur Render
-Bouton *New → Blueprint* sur ce dépôt (fichier [`render.yaml`](render.yaml)), puis renseigner `ANTHROPIC_API_KEY` dans *Environment*.
+Bouton *New → Blueprint* sur ce dépôt (fichier [`render.yaml`](render.yaml)), puis renseigner `LLM_API_KEY` (ou `ANTHROPIC_API_KEY`) dans *Environment*.
 
 ## 🏗️ Architecture
 ```

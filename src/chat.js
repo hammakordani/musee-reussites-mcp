@@ -1,6 +1,7 @@
 // "Demandez au guide" chat: Claude uses OUR public MCP server through Anthropic's MCP connector.
 // The browser never sees the Anthropic key nor the MCP key.
 import Anthropic from "@anthropic-ai/sdk";
+import { chatWithOpenAICompatible } from "./chat-openai.js";
 
 const PUBLIC_URL = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL; // must be reachable by Anthropic
 const VISITOR_KEY = process.env.MCP_VISITOR_KEY || "visiteur-dev-key";
@@ -19,8 +20,11 @@ let day = new Date().toDateString();
 let used = 0;
 const perIp = new Map();
 
+const useClaude = () => Boolean(PUBLIC_URL && (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN));
+const useOpenAICompatible = () => Boolean(process.env.LLM_API_KEY);
+
 export function chatEnabled() {
-  return Boolean(PUBLIC_URL && (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN));
+  return useClaude() || useOpenAICompatible();
 }
 
 export async function chatHandler(req, res) {
@@ -44,6 +48,19 @@ export async function chatHandler(req, res) {
   while (messages[0].role !== "user") messages.shift();
 
   used++;
+
+  // Option B: any OpenAI-compatible model (Gemini, Groq…) + our server acting as MCP client.
+  if (!useClaude()) {
+    try {
+      const r = await chatWithOpenAICompatible(SYSTEM, messages);
+      return res.json({ reply: r.reply || "(Nova a agi sur le site sans commentaire.)", tools: r.tools });
+    } catch (err) {
+      console.error("chat error:", err?.status, err?.message);
+      return res.status(502).json({ error: err?.status === 429 ? "Nova est très demandée, réessayez dans un instant." : "Nova a perdu le fil du temps… réessayez." });
+    }
+  }
+
+  // Option A: Claude through Anthropic's MCP connector (calls our public /mcp directly).
   client ??= new Anthropic();
   try {
     const response = await client.beta.messages.create({
