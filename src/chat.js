@@ -56,7 +56,10 @@ export async function chatHandler(req, res) {
       return res.json({ reply: r.reply || "(Nova a agi sur le site sans commentaire.)", tools: r.tools });
     } catch (err) {
       console.error("chat error:", err?.status, err?.message);
-      return res.status(502).json({ error: err?.status === 429 ? "Nova est très demandée, réessayez dans un instant." : "Nova a perdu le fil du temps… réessayez." });
+      return res.status(502).json({
+        error: err?.status === 429 ? "Nova est très demandée, réessayez dans un instant." : "Nova a perdu le fil du temps… réessayez.",
+        detail: String(err?.message || err).replace(/(AIza|sk-|gsk_)[\w-]+/g, "[clé]").slice(0, 300), // diagnostic, never the key
+      });
     }
   }
 
