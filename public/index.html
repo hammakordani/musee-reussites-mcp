@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musée des réussites de l'Humanité</title>
+  <meta name="description" content="Le musée des réussites de l'Humanité, de 2006 à 2046 — visitable par les humains et par les IA (serveur MCP).">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="top">
+    <a href="#/" class="brand"><span aria-hidden="true">🏛️</span> Musée des réussites <small>2006 → 2046</small></a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="#/salles">Salles</a></li>
+        <li><a href="#/frise">Frise</a></li>
+        <li><a href="#/ia">Visiter avec une IA</a></li>
+        <li><a href="#/coulisses">Coulisses</a></li>
+      </ul>
+    </nav>
+    <div class="a11y" role="group" aria-label="Options d'affichage">
+      <button type="button" id="btn-text" aria-pressed="false" title="Agrandir le texte">A+</button>
+      <button type="button" id="btn-dys" aria-pressed="false" title="Police adaptée à la lecture">Dys</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>Nuit de l'Info 2026 — « Le musée des réussites de l'Humanité ». Les expositions d'après 2026 sont des <em>souvenirs du futur</em> : leur mémoire s'efface… sauf si vous les racontez.</p>
+    <p><a href="#/ia">Serveur MCP</a> · <a href="https://github.com" id="repo-link">Code source</a></p>
+  </footer>
+
+  <!-- Guide IA -->
+  <button type="button" id="chat-open" class="chat-fab" aria-expanded="false" aria-controls="chat">💬 Demander à Nova</button>
+  <section id="chat" class="chat" hidden aria-labelledby="chat-title">
+    <header>
+      <h2 id="chat-title">Nova, guide venue de 2046</h2>
+      <button type="button" id="chat-close" aria-label="Fermer le guide">✕</button>
+    </header>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div class="chat-suggest" id="chat-suggest">
+      <button type="button">Prépare-moi une visite de 20 min sur l'espace pour ma famille</button>
+      <button type="button">Quels souvenirs du futur sont en train de s'effacer ?</button>
+      <button type="button">Réserve la nocturne de demain pour 3 personnes au nom de Sam</button>
+    </div>
+    <form id="chat-form">
+      <label for="chat-input" class="sr">Votre question</label>
+      <input id="chat-input" maxlength="500" autocomplete="off" placeholder="Posez votre question…" required>
+      <button type="submit">Envoyer</button>
+    </form>
+  </section>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

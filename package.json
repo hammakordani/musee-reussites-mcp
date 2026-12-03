@@ -1,0 +1,19 @@
+{
+  "name": "musee-reussites-mcp",
+  "version": "1.0.0",
+  "description": "Musée des réussites de l'Humanité — site + serveur MCP (Nuit de l'Info 2026, défi Cyberg)",
+  "scripts": {
+    "test": "node test/smoke.mjs",
+    "start": "node src/server.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
