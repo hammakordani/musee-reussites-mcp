@@ -1,6 +1,6 @@
 # 🏛️ Le musée des réussites de l'Humanité, visitable par les IA
 
-**Nuit de l'Info 2026**, sujet national « Le musée des réussites de l'Humanité » + **défi Cyberg « IA qu'à demander 🙋 »**.
+**Équipe 5schneider** (Polytech Monastir) · **Nuit de l'Info 2026**, sujet national « Le musée des réussites de l'Humanité » + **défi Cyberg « IA qu'à demander 🙋 »**.
 
 Vous revenez de 2046. Ce musée expose les réussites de l'Humanité de 2006 à 2046 avant que vos *souvenirs du futur* ne s'effacent.
 Il se visite **à pied** (le site web) **ou avec n'importe quelle IA** grâce à un **serveur MCP** branché sur le site.
