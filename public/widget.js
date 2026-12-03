@@ -42,7 +42,7 @@
     .badge { display: block; text-align: center; font-size: 11px; color: #94a3b8; padding: 0 0 8px; }
     .badge a { color: #94a3b8; }
     .pair { padding: 8px 14px; font-size: 12px; color: #94a3b8; border-bottom: 1px solid #22d3ee33; }
-    .pair b { font: 700 15px ui-monospace, monospace; letter-spacing: .12em; color: #67e8f9; }
+    .pair a { color: #67e8f9; } .pair b { font: 700 15px ui-monospace, monospace; letter-spacing: .12em; color: #67e8f9; }
     .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483646; width: min(560px, calc(100vw - 24px)); display: flex; gap: 12px; align-items: flex-start; background: #070b1a; color: #e2e8f0; border: 1px solid #22d3ee; border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.5; box-shadow: 0 10px 40px #000c; }
     .toast[hidden] { display: none; }
     .toast div { flex: 1; } .toast strong { display: block; font-size: 12px; color: #67e8f9; }
@@ -56,7 +56,7 @@
     <div class="log" aria-live="polite"></div>
     <div class="sug">${T.s.map((s) => `<button type="button">${s}</button>`).join("")}</div>
     <form><label class="sr" for="i">${T.ph}</label><input id="i" maxlength="500" autocomplete="off" placeholder="${T.ph}" required><button type="submit">${T.send}</button></form>
-    <span class="badge"><a href="${API}/#/ia" target="_blank" rel="noopener">${T.badge}</a> · <a href="${API}/#/plan" target="_blank" rel="noopener">${T.map}</a></span>
+    <span class="badge"><a href="${API}/#/ia" target="_blank" rel="noopener">${T.badge}</a></span>
   </section>
   <div class="toast" role="status" hidden><div><strong>${T.guide}</strong><span></span></div><button type="button" aria-label="${T.hide}">✕</button></div>`;
 
@@ -71,7 +71,7 @@
   root.addEventListener("keydown", (e) => e.key === "Escape" && close());
 
   // Pairing: the visitor's own AI (Claude, ChatGPT…) can open exhibits on this screen with the code.
-  let screen, token = "", stream;
+  let screen, token = "", stream, retry = 3000;
   const toast = $(".toast");
   $(".toast button").onclick = () => (toast.hidden = true);
   function pair() {
@@ -81,7 +81,8 @@
     stream.addEventListener("code", (e) => {
       ({ code: screen, token } = JSON.parse(e.data));
       line.hidden = false;
-      line.innerHTML = `${T.screen} <b>${esc(screen)}</b><br>${T.hint}`;
+      line.innerHTML = `${T.screen} <b>${esc(screen)}</b><br>${T.hint} <a href="${API}/#/plan" target="_blank" rel="noopener">${T.map}</a>`;
+      retry = 3000;
     });
     stream.addEventListener("show", (e) => {
       const { exhibitId, comment } = JSON.parse(e.data);
@@ -97,7 +98,8 @@
     stream.onerror = () => {
       stream.close(); stream = null; screen = undefined;
       line.textContent = T.off;
-      setTimeout(pair, 3000);
+      setTimeout(pair, retry);
+      retry = Math.min(retry * 2, 60_000);
     };
   }
 
