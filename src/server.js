@@ -13,6 +13,20 @@ const app = express();
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
 
+// CORS: the national-subject site (and only it) may call our public API from the browser (Nova widget).
+const ALLOWED_ORIGINS = new Set([data.MUSEUM_SITE, ...(process.env.EXTRA_ORIGINS || "http://localhost:5173").split(",")].filter(Boolean));
+app.use("/api", (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 // ---------------- Website REST API (front-end uses it too) ----------------
 app.get("/api/rooms", (req, res) => res.json(data.listRooms()));
 app.get("/api/exhibits", (req, res) =>

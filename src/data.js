@@ -1,60 +1,103 @@
-// Shared data layer for "Le musée des réussites de l'Humanité" (NDI 2026).
-// The website REST API AND the MCP tools both call these functions,
-// so the MCP server is genuinely plugged into the site (défi requirement).
-import { randomUUID } from "node:crypto";
+// Shared data layer. The CONTENT comes from the team's national-subject site
+// (humanity-museum-2046, imported by scripts/sync-museum.mjs into museum/content.json),
+// so the MCP tools serve exactly the rooms and exhibits visitors see on that site.
+// Dynamic state (memories, testimonies, tours, bookings, proposals, audit) lives in data/db.json.
+import { randomUUID, createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 
 const DB_FILE = process.env.DB_FILE || "data/db.json";
+const content = JSON.parse(readFileSync(new URL("../museum/content.json", import.meta.url), "utf8"));
+export const MUSEUM_SITE = (process.env.MUSEUM_SITE_URL || content.site).replace(/\/$/, "");
 
+// ---------------- Catalogue built from the national-subject site ----------------
+const FUTURE_ROOM = {
+  id: "galerie-futur",
+  name: "Galerie du Futur",
+  nameEn: "Future Gallery",
+  description: "Concepts imaginés pour 2044-2046 : hologrammes, transports, villes vivantes, robots empathiques.",
+};
 const ROOMS = [
-  { id: "sante", name: "Salle de la Santé", description: "Médecine, biologie, vaccins et soins." },
-  { id: "espace", name: "Salle de l'Espace", description: "Exploration spatiale et astronomie." },
-  { id: "climat", name: "Salle du Climat & de l'Énergie", description: "Énergies propres et réparation de la planète." },
-  { id: "numerique", name: "Salle du Numérique", description: "Informatique, IA, communication." },
-  { id: "societe", name: "Salle des Aventures Humaines", description: "Collectifs, solidarité, inclusion." },
+  ...content.rooms.map((r) => ({
+    id: r.id,
+    name: cap(r.title.fr),
+    nameEn: cap(r.title.en),
+    description: r.description.fr,
+    curatorNote: r.curatorNote?.fr,
+  })),
+  FUTURE_ROOM,
 ];
-
-const SEED_EXHIBITS = [
-  { title: "Le smartphone tactile", year: 2007, room: "numerique", type: "passe", summary: "Un ordinateur de poche avec écran tactile qui a changé notre rapport à l'information.", tags: ["communication", "objet"] },
-  { title: "CRISPR-Cas9, les ciseaux génétiques", year: 2012, room: "sante", type: "passe", summary: "Une méthode pour modifier précisément l'ADN, prix Nobel 2020 (Charpentier et Doudna).", tags: ["biologie", "nobel"] },
-  { title: "La découverte du boson de Higgs", year: 2012, room: "espace", type: "passe", summary: "Le CERN confirme la particule qui explique la masse des autres particules.", tags: ["physique", "cern"] },
-  { title: "Philae se pose sur une comète", year: 2014, room: "espace", type: "passe", summary: "Premier atterrissage d'un robot sur une comète (mission Rosetta, ESA).", tags: ["robot", "europe"] },
-  { title: "Les ondes gravitationnelles", year: 2015, room: "espace", type: "passe", summary: "LIGO détecte les vibrations de l'espace-temps prédites par Einstein 100 ans plus tôt.", tags: ["physique", "einstein"] },
-  { title: "La première photo d'un trou noir", year: 2019, room: "espace", type: "passe", summary: "Un réseau de télescopes de toute la planète photographie le trou noir de M87.", tags: ["collectif", "astronomie"] },
-  { title: "AlphaFold prédit les protéines", year: 2020, room: "numerique", type: "passe", summary: "Une IA prédit la forme 3D des protéines et accélère la recherche médicale.", tags: ["ia", "biologie"] },
-  { title: "Les vaccins à ARN messager", year: 2020, room: "sante", type: "passe", summary: "Des vaccins conçus en quelques semaines grâce à des décennies de recherche (Karikó, Weissman).", tags: ["vaccin", "nobel"] },
-  { title: "Ingenuity vole sur Mars", year: 2021, room: "espace", type: "passe", summary: "Premier vol motorisé sur une autre planète.", tags: ["robot", "mars"] },
-  { title: "L'ignition de la fusion nucléaire", year: 2022, room: "climat", type: "passe", summary: "Le NIF produit plus d'énergie de fusion que celle reçue par la cible.", tags: ["energie", "physique"] },
-  { title: "Le traducteur universel de poche", year: 2031, room: "numerique", type: "futur", startMemory: 72, summary: "Des écouteurs qui traduisent en temps réel toutes les langues, même les langues des signes.", tags: ["accessibilite", "ia"] },
-  { title: "Les océans sans plastique", year: 2035, room: "climat", type: "futur", startMemory: 41, summary: "Des enzymes et des collectifs de bénévoles ont nettoyé les grands gyres de déchets.", tags: ["collectif", "ocean"] },
-  { title: "La première centrale à fusion commerciale", year: 2039, room: "climat", type: "futur", startMemory: 24, summary: "Une énergie abondante et bas carbone alimente une région entière.", tags: ["energie"] },
-  { title: "Le vaccin universel contre la grippe", year: 2041, room: "sante", type: "futur", startMemory: 58, summary: "Une seule injection protège contre toutes les souches connues.", tags: ["vaccin"] },
-  { title: "La Bibliothèque commune de l'Humanité", year: 2044, room: "societe", type: "futur", startMemory: 15, summary: "Tous les savoirs, libres et accessibles à toutes et tous, même hors ligne.", tags: ["savoir", "accessibilite"] },
-  { title: "La Nuit de l'Info, 40e édition", year: 2046, room: "societe", type: "futur", startMemory: 88, summary: "Des Nuitudiants du monde entier codent ensemble pour le bien commun.", tags: ["collectif", "nuit-de-l-info"] },
-];
-
-function freshDb() {
-  return {
-    exhibits: SEED_EXHIBITS.map((e, i) => ({
-      id: `exp-${String(i + 1).padStart(3, "0")}`,
-      ...e,
-      status: "expose",
-      // Future exhibits are "memories of the future" that fade over time (subject twist).
-      memory: e.type === "futur" ? e.startMemory ?? 100 : null,
-      memoryUpdatedAt: new Date().toISOString(),
-      testimonies: [],
-    })),
-    tours: [],
-    bookings: [],
-    proposals: [],
-    auditLog: [],
-  };
+function cap(s) {
+  return s.charAt(0) + s.slice(1).toLowerCase();
 }
+const firstYear = (y) => Number(String(y).match(/\d{4}/)?.[0] ?? 2026);
+const isFuture = (era) => era === "future";
 
+const CATALOGUE = [
+  ...content.rooms.flatMap((r) =>
+    r.exhibits.map((e) => ({
+      id: e.id,
+      kind: "exposition",
+      room: r.id,
+      year: firstYear(e.year),
+      yearLabel: e.year,
+      type: isFuture(e.era) ? "futur" : "passe",
+      title: e.title.fr,
+      titleEn: e.title.en,
+      summary: e.tagline.fr,
+      summaryEn: e.tagline.en,
+      details: `${e.description.fr} ${e.breakthrough?.fr ?? ""}`.trim(),
+      detailsEn: `${e.description.en} ${e.breakthrough?.en ?? ""}`.trim(),
+      facts: e.specs?.map((s) => `${s.label.fr} : ${s.value}`) ?? [],
+      section: "rooms",
+    }))
+  ),
+  ...content.timeline.map((t) => ({
+    id: t.id,
+    kind: "frise",
+    room: t.category,
+    year: t.year,
+    yearLabel: String(t.year),
+    type: isFuture(t.era) ? "futur" : "passe",
+    title: t.title.fr,
+    titleEn: t.title.en,
+    summary: t.summary.fr,
+    summaryEn: t.summary.en,
+    details: t.details?.fr ?? "",
+    detailsEn: t.details?.en ?? "",
+    facts: [t.impactMetric?.fr, t.origin?.fr && `Origine : ${t.origin.fr}`].filter(Boolean),
+    section: "timeline",
+  })),
+  ...content.future.map((f) => ({
+    id: f.id,
+    kind: "concept",
+    room: FUTURE_ROOM.id,
+    year: firstYear(f.year),
+    yearLabel: f.year,
+    type: "futur",
+    title: f.title.fr,
+    titleEn: f.title.en,
+    summary: f.subtitle.fr,
+    summaryEn: f.subtitle.en,
+    details: `${f.description.fr} ${f.howItWorks?.fr ?? ""}`.trim(),
+    detailsEn: `${f.description.en} ${f.howItWorks?.en ?? ""}`.trim(),
+    facts: [f.specBadge?.fr, `Score d'impact : ${f.impactScore}/100`].filter(Boolean),
+    section: "future-gallery",
+  })),
+];
+for (const e of CATALOGUE) e.tags = [e.room, e.kind, e.type];
+
+// Future items start with different memory levels (stable per id) so some are already fading.
+const seedMemory = (id) => 15 + (createHash("sha1").update(id).digest()[0] % 76);
+
+// ---------------- Persistence of dynamic state ----------------
+function freshDb() {
+  return { memory: {}, testimonies: {}, archived: [], extraExhibits: [], tours: [], bookings: [], proposals: [], auditLog: [] };
+}
 let db;
 function load() {
   try {
-    db = JSON.parse(readFileSync(DB_FILE, "utf8"));
+    db = { ...freshDb(), ...JSON.parse(readFileSync(DB_FILE, "utf8")) };
+    if (!db.memory) throw new Error("old format");
   } catch {
     db = freshDb();
     save();
@@ -67,53 +110,77 @@ function save() {
 }
 load();
 
-// --- Memory fading: future exhibits slowly lose their memory ---
+const allExhibits = () => [...CATALOGUE, ...db.extraExhibits].filter((e) => !db.archived.includes(e.id));
+const findExhibit = (id) => allExhibits().find((e) => e.id === id);
+
+// ---------------- Memory fading (subject twist: "vos souvenirs du futur s'effacent") ----------------
 const FADE_EVERY_MS = 5 * 60 * 1000; // -1 point every 5 minutes
-function currentMemory(ex) {
-  if (ex.memory == null) return null;
-  const elapsed = Date.now() - new Date(ex.memoryUpdatedAt).getTime();
-  return Math.max(0, ex.memory - Math.floor(elapsed / FADE_EVERY_MS));
+function memState(e) {
+  if (e.type !== "futur") return null;
+  return (db.memory[e.id] ??= { value: seedMemory(e.id), at: new Date().toISOString() });
 }
-function view(ex) {
-  const memory = currentMemory(ex);
-  const out = { ...ex, memory, roomName: ROOMS.find((r) => r.id === ex.room)?.name };
-  if (memory != null && memory < 30) out.summary = blur(ex.summary, memory);
-  return out;
+function currentMemory(e) {
+  const m = memState(e);
+  if (!m) return null;
+  return Math.max(0, m.value - Math.floor((Date.now() - new Date(m.at).getTime()) / FADE_EVERY_MS));
 }
-// Fading memory: the text gets partially erased when the memory is weak.
 function blur(text, memory) {
   const keep = memory / 30;
   return text
     .split(" ")
-    .map((w, i) => ((i * 7919) % 100) / 100 < keep ? w : "…")
+    .map((w, i) => (((i * 7919) % 100) / 100 < keep ? w : "…"))
     .join(" ");
+}
+const museumLink = (e) => (e.section ? `${MUSEUM_SITE}/#exhibit=${e.id}` : null);
+function view(e, lang = "fr") {
+  const memory = currentMemory(e);
+  const en = lang === "en";
+  const out = {
+    id: e.id,
+    kind: e.kind,
+    title: en ? e.titleEn ?? e.title : e.title,
+    year: e.year,
+    yearLabel: e.yearLabel,
+    type: e.type,
+    room: e.room,
+    roomName: (en ? ROOMS.find((r) => r.id === e.room)?.nameEn : ROOMS.find((r) => r.id === e.room)?.name) ?? e.room,
+    summary: en ? e.summaryEn ?? e.summary : e.summary,
+    details: en ? e.detailsEn ?? e.details : e.details,
+    facts: e.facts,
+    memory,
+    testimonies: db.testimonies[e.id] ?? [],
+    museumUrl: museumLink(e),
+    proposedBy: e.proposedBy,
+    status: "expose",
+  };
+  if (memory != null && memory < 30) {
+    out.summary = blur(out.summary, memory);
+    out.details = blur(out.details, memory);
+  }
+  return out;
 }
 
 // ---------------- Read ----------------
 export function listRooms() {
-  return ROOMS.map((r) => ({ ...r, exhibitCount: db.exhibits.filter((e) => e.room === r.id && e.status === "expose").length }));
+  return ROOMS.map((r) => ({ ...r, exhibitCount: allExhibits().filter((e) => e.room === r.id).length }));
 }
 
 export function searchExhibits({ query = "", room, type, fromYear, toYear, limit = 10 } = {}) {
   const q = query.toLowerCase();
-  return db.exhibits
-    .filter((e) => e.status === "expose")
+  return allExhibits()
     .filter((e) => !room || e.room === room)
     .filter((e) => !type || e.type === type)
     .filter((e) => !fromYear || e.year >= fromYear)
     .filter((e) => !toYear || e.year <= toYear)
-    .filter((e) => !q || [e.title, e.summary, ...e.tags].join(" ").toLowerCase().includes(q))
+    .filter((e) => !q || [e.title, e.titleEn, e.summary, e.details, e.detailsEn, ...e.tags].join(" ").toLowerCase().includes(q))
     .sort((a, b) => a.year - b.year)
     .slice(0, limit)
-    .map((e) => {
-      const v = view(e);
-      return { id: v.id, title: v.title, year: v.year, room: v.room, type: v.type, memory: v.memory };
-    });
+    .map((e) => ({ id: e.id, title: e.title, year: e.year, yearLabel: e.yearLabel, room: e.room, type: e.type, memory: currentMemory(e) }));
 }
 
-export function getExhibit(id) {
-  const e = db.exhibits.find((x) => x.id === id);
-  return e ? view(e) : null;
+export function getExhibit(id, lang = "fr") {
+  const e = findExhibit(id);
+  return e ? view(e, lang) : null;
 }
 
 export function getTour(id) {
@@ -135,12 +202,14 @@ export function getAuditLog(limit = 50) {
 }
 
 export function stats() {
+  const list = allExhibits();
   return {
-    exhibits: db.exhibits.filter((e) => e.status === "expose").length,
+    exhibits: list.length,
     tours: db.tours.length,
     bookings: db.bookings.length,
     pendingProposals: db.proposals.filter((p) => p.status === "en_attente").length,
-    fadingMemories: db.exhibits.filter((e) => e.status === "expose" && currentMemory(e) != null && currentMemory(e) < 50).length,
+    fadingMemories: list.filter((e) => (currentMemory(e) ?? 100) < 50).length,
+    testimonies: Object.values(db.testimonies).reduce((s, t) => s + t.length, 0),
   };
 }
 
@@ -156,11 +225,10 @@ export function createTour({ interests = [], durationMinutes = 30, profile = "st
   const p = PROFILES[profile] ?? PROFILES.standard;
   const maxStops = Math.max(2, Math.min(12, Math.floor(durationMinutes / p.perStop)));
   const terms = interests.map((i) => i.toLowerCase());
-  const scored = db.exhibits
-    .filter((e) => e.status === "expose")
+  const stops = allExhibits()
     .map((e) => {
-      const hay = [e.title, e.summary, e.room, ...e.tags].join(" ").toLowerCase();
-      return { e, score: terms.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0) + Math.random() * 0.1 };
+      const hay = [e.title, e.titleEn, e.summary, e.details, ...e.tags, ROOMS.find((r) => r.id === e.room)?.name ?? ""].join(" ").toLowerCase();
+      return { e, score: terms.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0) + (e.kind === "exposition" ? 0.2 : 0) + Math.random() * 0.1 };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, maxStops)
@@ -173,7 +241,7 @@ export function createTour({ interests = [], durationMinutes = 30, profile = "st
     tone: p.tone,
     accessibility,
     durationMinutes,
-    stops: scored.map((e, i) => ({ order: i + 1, exhibitId: e.id, title: e.title, year: e.year, room: e.room, minutes: p.perStop })),
+    stops: stops.map((e, i) => ({ order: i + 1, exhibitId: e.id, title: e.title, year: e.yearLabel, room: e.room, minutes: p.perStop, museumUrl: museumLink(e) })),
   };
   db.tours.push(tour);
   save();
@@ -188,48 +256,30 @@ export function bookVisit({ name, date, slot, people, tourId, accessibility = []
   const sameSlot = db.bookings.filter((b) => b.date === date && b.slot === slot).reduce((s, b) => s + b.people, 0);
   const CAPACITY = 30;
   if (sameSlot + people > CAPACITY) return { error: `Créneau complet (${CAPACITY - sameSlot} places restantes).` };
-  const booking = {
-    id: `resa-${randomUUID().slice(0, 6)}`,
-    name,
-    date,
-    slot,
-    people,
-    tourId: tourId ?? null,
-    accessibility,
-    createdAt: new Date().toISOString(),
-  };
+  const booking = { id: `resa-${randomUUID().slice(0, 6)}`, name, date, slot, people, tourId: tourId ?? null, accessibility, createdAt: new Date().toISOString() };
   db.bookings.push(booking);
   save();
   return booking;
 }
 
 export function proposeExhibit({ title, year, room, summary, author }) {
-  const proposal = {
-    id: `prop-${randomUUID().slice(0, 6)}`,
-    title,
-    year,
-    room,
-    summary,
-    author,
-    status: "en_attente",
-    createdAt: new Date().toISOString(),
-  };
+  const proposal = { id: `prop-${randomUUID().slice(0, 6)}`, title, year, room, summary, author, status: "en_attente", createdAt: new Date().toISOString() };
   db.proposals.push(proposal);
   save();
   return proposal;
 }
 
 export function restoreMemory({ exhibitId, testimony, author }) {
-  const e = db.exhibits.find((x) => x.id === exhibitId);
+  const e = findExhibit(exhibitId);
   if (!e) return { error: "Exposition introuvable." };
-  if (e.memory == null) return { error: "Cette exposition parle du passé : sa mémoire ne s'efface pas." };
+  if (e.type !== "futur") return { error: "Cette exposition parle du passé : sa mémoire ne s'efface pas." };
   const before = currentMemory(e);
   const gain = Math.min(40, 10 + Math.floor(testimony.length / 10));
-  e.memory = Math.min(100, before + gain);
-  e.memoryUpdatedAt = new Date().toISOString();
-  e.testimonies.push({ author, testimony, at: e.memoryUpdatedAt });
+  const after = Math.min(100, before + gain);
+  db.memory[e.id] = { value: after, at: new Date().toISOString() };
+  (db.testimonies[e.id] ??= []).push({ author, testimony, at: new Date().toISOString() });
   save();
-  return { exhibitId, title: e.title, before, after: e.memory };
+  return { exhibitId, title: e.title, before, after };
 }
 
 // Curator-only (sensitive) actions, executed after human confirmation.
@@ -238,28 +288,28 @@ export function approveProposal(id) {
   if (!p) return null;
   p.status = "acceptee";
   const ex = {
-    id: `exp-${String(db.exhibits.length + 1).padStart(3, "0")}`,
-    title: p.title,
-    year: p.year,
+    id: `visiteur-${p.id.slice(5)}`,
+    kind: "proposition",
     room: p.room,
+    year: p.year,
+    yearLabel: String(p.year),
     type: p.year > 2026 ? "futur" : "passe",
+    title: p.title,
     summary: p.summary,
-    tags: ["proposition-visiteur"],
-    status: "expose",
-    memory: p.year > 2026 ? 100 : null,
-    memoryUpdatedAt: new Date().toISOString(),
-    testimonies: [],
+    details: p.summary,
+    facts: [],
+    tags: [p.room, "proposition-visiteur"],
     proposedBy: p.author,
   };
-  db.exhibits.push(ex);
+  db.extraExhibits.push(ex);
   save();
-  return ex;
+  return view(ex);
 }
 
 export function archiveExhibit(id) {
-  const e = db.exhibits.find((x) => x.id === id && x.status === "expose");
+  const e = findExhibit(id);
   if (!e) return null;
-  e.status = "archive";
+  db.archived.push(id);
   save();
   return e;
 }

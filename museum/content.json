@@ -1,0 +1,1377 @@
+{
+ "source": "https://github.com/majdoubmohamedrayen-maker/humanity-museum-2046",
+ "site": "https://humanity-museum-2046.onrender.com",
+ "rooms": [
+  {
+   "id": "ai",
+   "number": "01",
+   "title": {
+    "en": "ARTIFICIAL INTELLIGENCE",
+    "fr": "INTELLIGENCE ARTIFICIELLE"
+   },
+   "subtitle": {
+    "en": "From Pattern Recognition to Symbiotic Reasoning",
+    "fr": "De la reconnaissance de motifs au raisonnement symbiotique"
+   },
+   "description": {
+    "en": "Trace how neural networks evolved from recognizing simple digits in 2006 into scientific co-pilots, transparent reasoning engines, and collective intelligence networks by 2046.",
+    "fr": "Découvrez comment les réseaux neuronaux sont passés de la simple reconnaissance visuelle en 2006 aux copilotes scientifiques et réseaux d’intelligence collective en 2046."
+   },
+   "curatorNote": {
+    "en": "In 2046, AI is no longer a black box—it is an open, energy-frugal cognitive amplifier aligned with human creativity.",
+    "fr": "En 2046, l’IA n’est plus une boîte noire : c’est un amplificateur cognitif sobre et transparent au service de la créativité humaine."
+   },
+   "image": "/images/room-ai.svg",
+   "accent": "cyan",
+   "exhibits": [
+    {
+     "id": "ai-transformers",
+     "roomId": "ai",
+     "year": "2017–2024",
+     "era": "historical",
+     "title": {
+      "en": "Transformer & Foundation Models",
+      "fr": "Modèles Transformer & Fondations Multimodales"
+     },
+     "tagline": {
+      "en": "Self-attention architecture that taught machines language, vision, and code.",
+      "fr": "L’architecture d’attention qui a appris le langage, la vision et le code aux machines."
+     },
+     "description": {
+      "en": "Introduced in 2017, self-attention allowed neural networks to model context across vast sequences, catalyzing conversational assistants, code synthesis, and scientific discovery.",
+      "fr": "Introduite en 2017, l’auto-attention a permis aux réseaux neuronaux de comprendre le contexte à grande échelle, déclenchant l’ère des assistants et de la synthèse de code."
+     },
+     "breakthrough": {
+      "en": "Unified language, audio, and visual reasoning in a single architecture.",
+      "fr": "Unification du langage, de l’audio et de la vision dans une même architecture."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Origin Year",
+        "fr": "Année Clé"
+       },
+       "value": "2017"
+      },
+      {
+       "label": {
+        "en": "Mechanism",
+        "fr": "Mécanisme"
+       },
+       "value": "Multi-Head Attention"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "ai-agentic",
+     "roomId": "ai",
+     "year": "2025–2026",
+     "era": "historical",
+     "title": {
+      "en": "Autonomous Research Agents",
+      "fr": "Agents de Recherche Autonomes"
+     },
+     "tagline": {
+      "en": "Goal-driven software agents capable of planning, tool use, and verification.",
+      "fr": "Des agents logiciels capables de planifier, d’utiliser des outils et de vérifier leurs résultats."
+     },
+     "description": {
+      "en": "By 2026, AI shifted from single-turn chatbots to multi-step reasoning agents able to write tests, analyze datasets, and accelerate engineering workflows.",
+      "fr": "En 2026, l’IA est passée de simples dialogues à des agents capables d’orchestrer des tests, d’analyser des données et d’accélérer l’ingénierie."
+     },
+     "breakthrough": {
+      "en": "Closed-loop verification reduced hallucinations across scientific and coding tasks.",
+      "fr": "La vérification en boucle fermée a fiabilisé la recherche scientifique et logicielle."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Era",
+        "fr": "Époque"
+       },
+       "value": "2025–2026"
+      },
+      {
+       "label": {
+        "en": "Paradigm",
+        "fr": "Paradigme"
+       },
+       "value": "Agentic Loops"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "ai-photonic",
+     "roomId": "ai",
+     "year": "2037–2046",
+     "era": "future",
+     "title": {
+      "en": "Photonic Neuromorphic Cores",
+      "fr": "Cœurs Neuromorphiques Photoniques"
+     },
+     "tagline": {
+      "en": "Light-speed optical processors running planetary intelligence at 1/1000th the power.",
+      "fr": "Des processeurs optiques à la vitesse de la lumière consommant 1000x moins d’énergie."
+     },
+     "description": {
+      "en": "Fictional 2046 Concept: Silicon heat walls were overcome by computing with laser interference inside crystalline waveguides, enabling every clinic and school to host sovereign AI.",
+      "fr": "Concept Fictif 2046 : Les puces optiques calculent par interférence laser dans des guides d’ondes cristallins, offrant une IA souveraine et sobre à chaque école."
+     },
+     "breakthrough": {
+      "en": "99.9% energy reduction compared to 2025 GPU data centers.",
+      "fr": "Réduction de 99,9 % de la consommation énergétique par rapport aux data centers de 2025."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Horizon",
+        "fr": "Horizon"
+       },
+       "value": "2042–2046"
+      },
+      {
+       "label": {
+        "en": "Medium",
+        "fr": "Support"
+       },
+       "value": "Coherent Photons"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "2046 Fiction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "robotics",
+   "number": "02",
+   "title": {
+    "en": "ROBOTICS",
+    "fr": "ROBOTIQUE"
+   },
+   "subtitle": {
+    "en": "Precision Machines, Humanoids & Empathic Companions",
+    "fr": "Machines de précision, humanoïdes et compagnons intelligents"
+   },
+   "description": {
+    "en": "From rigid factory arms of 2006 to agile humanoids, micro-surgical manipulators, and soft bio-inspired ecological robots of 2046.",
+    "fr": "Des bras industriels rigides de 2006 aux humanoïdes agiles, robots chirurgicaux et essaims bio-inspirés de 2046."
+   },
+   "curatorNote": {
+    "en": "Robotics evolved from replacing repetitive labor to extending human reach into hazardous spaces and delicate surgery.",
+    "fr": "La robotique est passée de l’automatisation répétitive à l’extension des capacités humaines en chirurgie et en milieux extrêmes."
+   },
+   "image": "/images/room-robotics.jpg",
+   "accent": "blue",
+   "exhibits": [
+    {
+     "id": "rob-surgical",
+     "roomId": "robotics",
+     "year": "2010–2024",
+     "era": "historical",
+     "title": {
+      "en": "Minimally Invasive Surgical Arms",
+      "fr": "Bras Chirurgicaux Mini-Invasifs"
+     },
+     "tagline": {
+      "en": "Sub-millimeter tremor-filtered robotic precision in operating rooms worldwide.",
+      "fr": "Précision sous-millimétrique sans tremblement dans les blocs opératoires mondiaux."
+     },
+     "description": {
+      "en": "Tele-operated robotic systems transformed cardiac, urologic, and neurosurgical procedures with tiny incisions, faster recovery times, and stereoscopic 3D magnification.",
+      "fr": "Les systèmes robotisés télé-opérés ont transformé la chirurgie avec des micro-incisions, une récupération rapide et une vision 3D stéréoscopique."
+     },
+     "breakthrough": {
+      "en": "Over 14 million minimally invasive robotic surgeries completed globally.",
+      "fr": "Plus de 14 millions d’interventions robotiques mini-invasives réalisées."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Precision",
+        "fr": "Précision"
+       },
+       "value": "< 0.1 mm"
+      },
+      {
+       "label": {
+        "en": "Domain",
+        "fr": "Domaine"
+       },
+       "value": "Clinical Surgery"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "rob-humanoid",
+     "roomId": "robotics",
+     "year": "2022–2026",
+     "era": "historical",
+     "title": {
+      "en": "General-Purpose Humanoids",
+      "fr": "Humanoïdes Polyvalents"
+     },
+     "tagline": {
+      "en": "Dynamic balance, electric actuators, and dexterous 5-finger manipulation.",
+      "fr": "Équilibre dynamique, actionneurs électriques et manipulation agile à cinq doigts."
+     },
+     "description": {
+      "en": "Bipedal machines mastered stairs, uneven terrain, and fragile object handling by uniting reinforcement learning in physics simulators with tactile fingertips.",
+      "fr": "Les robots bipèdes ont maîtrisé les escaliers et la manipulation d’objets fragiles grâce à l’apprentissage par renforcement et au toucher artificiel."
+     },
+     "breakthrough": {
+      "en": "Sim-to-real training compressed decades of motor skill learning into days.",
+      "fr": "L’entraînement simulation-vers-réel a condensé des années d’apprentissage moteur en jours."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Era",
+        "fr": "Époque"
+       },
+       "value": "2022–2026"
+      },
+      {
+       "label": {
+        "en": "DOF Hands",
+        "fr": "Degrés Liberté"
+       },
+       "value": "22+ DOF"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "rob-bio-swarm",
+     "roomId": "robotics",
+     "year": "2039–2046",
+     "era": "future",
+     "title": {
+      "en": "Bio-Polymer Care & Reef Swarms",
+      "fr": "Robots Bio-Polymères & Essaims Marins"
+     },
+     "tagline": {
+      "en": "Self-healing soft robotics designed for elder care and biosphere repair.",
+      "fr": "Robotique souple auto-réparatrice dédiée à l’aide à la personne et à la biosphère."
+     },
+     "description": {
+      "en": "Fictional 2046 Concept: Built from biodegradable hydro-muscles rather than rigid steel, 2046 assistant robots feel warm to the touch and collaborate gently in homes and oceans.",
+      "fr": "Concept Fictif 2046 : Dotés de muscles hydrauliques biodégradables, les robots de 2046 sont doux au toucher et protègent les récifs coralliens."
+     },
+     "breakthrough": {
+      "en": "Zero rigid pinch hazards with 100% recyclable bio-elastomer frames.",
+      "fr": "Sécurité tactile totale avec châssis bio-élastomères 100 % recyclables."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Horizon",
+        "fr": "Horizon"
+       },
+       "value": "2041–2046"
+      },
+      {
+       "label": {
+        "en": "Material",
+        "fr": "Matériau"
+       },
+       "value": "Self-Healing Bio-Gel"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "2046 Fiction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "space",
+   "number": "03",
+   "title": {
+    "en": "SPACE EXPLORATION",
+    "fr": "EXPLORATION SPATIALE"
+   },
+   "subtitle": {
+    "en": "Reusable Rockets, Lunar Outposts & Martian Horizons",
+    "fr": "Lanceurs réutilisables, bases lunaires et horizons martiens"
+   },
+   "description": {
+    "en": "Journey from the first reusable landings and James Webb’s cosmic eye to the 2046 orbital ring habitats and self-sustaining Martian domes.",
+    "fr": "Voyagez des premiers propulseurs réutilisables et du télescope James Webb jusqu’aux habitats orbitaux et dômes martiens de 2046."
+   },
+   "curatorNote": {
+    "en": "Leaving Earth was never about abandoning our planet—orbital science gave us the tools to protect Earth while becoming multi-planetary.",
+    "fr": "Explorer l’espace n’a jamais signifié fuir la Terre : l’observation orbitale nous a aidés à la préserver tout en ouvrant l’horizon martien."
+   },
+   "image": "/images/room-space.svg",
+   "accent": "purple",
+   "exhibits": [
+    {
+     "id": "space-jwst",
+     "roomId": "space",
+     "year": "2021–2026",
+     "era": "historical",
+     "title": {
+      "en": "James Webb Infrared Observatory",
+      "fr": "Observatoire Infrarouge James Webb"
+     },
+     "tagline": {
+      "en": "6.5-meter gold-coated hexagonal mirror decoding exoplanet atmospheres.",
+      "fr": "Miroir hexagonal doré de 6,5 mètres analysant les atmosphères d’exoplanètes."
+     },
+     "description": {
+      "en": "Positioned 1.5 million km from Earth, JWST captured the earliest galaxies and detected water vapor and carbon chemistry on distant worlds.",
+      "fr": "Posté à 1,5 million de km de la Terre, le JWST a révélé les premières galaxies et détecté la chimie atmosphérique de mondes lointains."
+     },
+     "breakthrough": {
+      "en": "Resolved spectroscopic biosignature candidates around distant stars.",
+      "fr": "Analyse spectroscopique de biosignatures potentielles sur des exoplanètes."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Aperture",
+        "fr": "Ouverture"
+       },
+       "value": "6.5 m Gold Beryllium"
+      },
+      {
+       "label": {
+        "en": "Orbit",
+        "fr": "Orbite"
+       },
+       "value": "Sun-Earth L2"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "space-reusable",
+     "roomId": "space",
+     "year": "2015–2026",
+     "era": "historical",
+     "title": {
+      "en": "Vertical-Landing Orbital Fleets",
+      "fr": "Flottes Orbitales à Atterrissage Vertical"
+     },
+     "tagline": {
+      "en": "Turning single-use rockets into rapidly reusable spaceliners.",
+      "fr": "Transformer des fusées jetables en vaisseaux orbitaux rapidement réutilisables."
+     },
+     "description": {
+      "en": "Propulsive landings and robotic launch-tower catches slashed cost-to-orbit, making lunar logistics and global satellite internet economically viable.",
+      "fr": "Les atterrissages propulsifs et la récupération en vol ont divisé les coûts de lancement, rendant la logistique lunaire viable."
+     },
+     "breakthrough": {
+      "en": "Rapid booster turnaround enabled weekly heavy-lift orbital launches.",
+      "fr": "La réutilisation rapide a permis des lancements lourds hebdomadaires."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Era",
+        "fr": "Époque"
+       },
+       "value": "2015–2026"
+      },
+      {
+       "label": {
+        "en": "Recovery",
+        "fr": "Récupération"
+       },
+       "value": "Propulsive Catch"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "space-mars-domes",
+     "roomId": "space",
+     "year": "2040–2046",
+     "era": "future",
+     "title": {
+      "en": "Ares Haven & Orbital Bio-Ring",
+      "fr": "Ares Haven & Anneau Bio-Orbital"
+     },
+     "tagline": {
+      "en": "Centrifuge gravity stations and basalt-glass Martian biospheres.",
+      "fr": "Stations à gravité artificielle et biosphères martiennes en verre basaltique."
+     },
+     "description": {
+      "en": "Fictional 2046 Concept: Combining closed-loop algae oxygenators with nuclear-thermal propulsion, Ares Haven houses 120 researchers cultivating food inside shielded Martian craters.",
+      "fr": "Concept Fictif 2046 : Alliant oxygénation par micro-algues et propulsion nucléo-thermique, Ares Haven accueille 120 chercheurs sous des dômes martiens."
+     },
+     "breakthrough": {
+      "en": "98% water & oxygen recycling loop across deep-space habitats.",
+      "fr": "Recyclage à 98 % de l’eau et de l’oxygène en habitat spatial fermé."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Horizon",
+        "fr": "Horizon"
+       },
+       "value": "2040–2046"
+      },
+      {
+       "label": {
+        "en": "Crew Capacity",
+        "fr": "Capacité"
+       },
+       "value": "120 Pioneers"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "2046 Fiction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "medicine",
+   "number": "04",
+   "title": {
+    "en": "MEDICINE & HUMANITY",
+    "fr": "MÉDECINE & HUMANITÉ"
+   },
+   "subtitle": {
+    "en": "Genomic Cures, Precision Diagnostics & Preventive Longevity",
+    "fr": "Thérapies géniques, diagnostics de précision et longévité préventive"
+   },
+   "description": {
+    "en": "Explore the transition from reactive symptom treatment to programmable mRNA vaccines, CRISPR gene editing, and 2046 cellular regeneration.",
+    "fr": "Explorez le passage d’une médecine réactive aux vaccins ARNm programmables, à l’édition génique CRISPR et à la régénération cellulaire de 2046."
+   },
+   "curatorNote": {
+    "en": "By 2046, healthcare shifted from curing late-stage illness to maintaining cellular harmony decades before symptoms appear.",
+    "fr": "En 2046, la médecine ne se contente plus de soigner la maladie : elle préserve l’équilibre cellulaire des décennies avant les symptômes."
+   },
+   "image": "/images/room-medicine.jpg",
+   "accent": "violet",
+   "exhibits": [
+    {
+     "id": "med-crispr",
+     "roomId": "medicine",
+     "year": "2012–2024",
+     "era": "historical",
+     "title": {
+      "en": "CRISPR-Cas9 Molecular Scissors",
+      "fr": "Ciseaux Moléculaires CRISPR-Cas9"
+     },
+     "tagline": {
+      "en": "Rewriting faulty genetic letters to cure inherited blood disorders.",
+      "fr": "Corriger les lettres génétiques défectueuses pour guérir des maladies héréditaires."
+     },
+     "description": {
+      "en": "Following its 2012 discovery as a programmable gene editor, CRISPR achieved historic clinical approval in 2023, permanently freeing patients from sickle cell crises.",
+      "fr": "Découvert comme outil programmable en 2012, CRISPR a obtenu ses premières homologations cliniques en 2023 contre la drépanocytose."
+     },
+     "breakthrough": {
+      "en": "Single-treatment functional cure for severe genetic blood diseases.",
+      "fr": "Guérison fonctionnelle en une seule thérapie de maladies génétiques graves."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Clinical Milestone",
+        "fr": "Jalon Clinique"
+       },
+       "value": "2023"
+      },
+      {
+       "label": {
+        "en": "Target",
+        "fr": "Cible"
+       },
+       "value": "Base-Pair DNA"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "med-mrna",
+     "roomId": "medicine",
+     "year": "2020–2026",
+     "era": "historical",
+     "title": {
+      "en": "Programmable mRNA & AI Protein Design",
+      "fr": "ARNm Programmable & Protéines par IA"
+     },
+     "tagline": {
+      "en": "Digital genetic blueprints instructing our cells to build precision defenses.",
+      "fr": "Des plans génétiques numériques guidant nos cellules pour cibler virus et tumeurs."
+     },
+     "description": {
+      "en": "Paired with AI protein structure prediction, mRNA platforms expanded from pandemic vaccines into personalized cancer neoantigen therapies.",
+      "fr": "Couplées à la prédiction de protéines par IA, les plateformes à ARNm se sont étendues aux thérapies personnalisées contre le cancer."
+     },
+     "breakthrough": {
+      "en": "Vaccine candidate design timelines dropped from years to weeks.",
+      "fr": "Conception de candidats thérapeutiques réduite de plusieurs années à quelques semaines."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Era",
+        "fr": "Époque"
+       },
+       "value": "2020–2026"
+      },
+      {
+       "label": {
+        "en": "Modality",
+        "fr": "Modalité"
+       },
+       "value": "Lipid Nanoparticle mRNA"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "med-nanobio",
+     "roomId": "medicine",
+     "year": "2035–2046",
+     "era": "future",
+     "title": {
+      "en": "Digital Twin Diagnostics & Bio-Pods",
+      "fr": "Jumeaux Numériques & Bio-Capsules Cellulaires"
+     },
+     "tagline": {
+      "en": "Whole-body molecular simulation paired with targeted tissue regeneration.",
+      "fr": "Simulation moléculaire complète du corps et régénération tissulaire ciblée."
+     },
+     "description": {
+      "en": "Fictional 2046 Concept: Every citizen’s encrypted biological digital twin simulates medication responses in seconds before biodegradable nanocarriers deliver exact micro-doses.",
+      "fr": "Concept Fictif 2046 : Le jumeau biologique chiffré de chaque patient simule les traitements en secondes avant une délivrance ciblée par nanovecteurs."
+     },
+     "breakthrough": {
+      "en": "Preventive early detection 8 years ahead of conventional imaging.",
+      "fr": "Détection préventive 8 ans avant l’imagerie conventionnelle."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Horizon",
+        "fr": "Horizon"
+       },
+       "value": "2038–2046"
+      },
+      {
+       "label": {
+        "en": "Accuracy",
+        "fr": "Précision"
+       },
+       "value": "Single-Cell Level"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "2046 Fiction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "energy",
+   "number": "05",
+   "title": {
+    "en": "GREEN ENERGY & ENVIRONMENT",
+    "fr": "ÉNERGIE VERTE & ENVIRONNEMENT"
+   },
+   "subtitle": {
+    "en": "Clean Fusion, Living Cities & Planetary Regeneration",
+    "fr": "Fusion propre, cités vivantes et régénération planétaire"
+   },
+   "description": {
+    "en": "Witness the clean-energy transition from plummeting solar costs (2006–2026) to compact fusion spheres, sponge cities, and atmospheric carbon harvesting in 2046.",
+    "fr": "Suivez la transition énergétique de l’essor solaire (2006–2026) jusqu’aux réacteurs à fusion compacts, cités éponges et tours de capture carbone de 2046."
+   },
+   "curatorNote": {
+    "en": "The greatest invention of 2046 was not a single machine—it was redesigning civilization to thrive within Earth’s biosphere.",
+    "fr": "La plus grande invention de 2046 fut de repenser nos villes et notre énergie en harmonie avec les limites de la biosphère."
+   },
+   "image": "/images/room-energy.jpg",
+   "accent": "teal",
+   "exhibits": [
+    {
+     "id": "eng-solar-storage",
+     "roomId": "energy",
+     "year": "2010–2026",
+     "era": "historical",
+     "title": {
+      "en": "Perovskite Solar & Grid-Scale Batteries",
+      "fr": "Solaire Pérovskite & Batteries Réseau"
+     },
+     "tagline": {
+      "en": "90% solar cost collapse combined with solid-state and sodium-ion storage.",
+      "fr": "Chute de 90 % du coût solaire couplée au stockage sodium-ion et solide."
+     },
+     "description": {
+      "en": "Between 2006 and 2026, solar photovoltaics became the cheapest electricity in history, backed by utility-scale battery parks stabilizing renewable grids day and night.",
+      "fr": "Entre 2006 et 2026, le photovoltaïque est devenu l’électricité la moins chère de l’histoire, épaulé par des parcs de batteries de grande capacité."
+     },
+     "breakthrough": {
+      "en": "Solar + storage outcompeted fossil generation across most continents.",
+      "fr": "Le couple solaire-batterie a surpassé la rentabilité fossile sur tous les continents."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Cost Drop",
+        "fr": "Baisse Coût"
+       },
+       "value": "-90% (2009–2026)"
+      },
+      {
+       "label": {
+        "en": "Storage",
+        "fr": "Stockage"
+       },
+       "value": "LFP / Sodium-Ion"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "eng-fusion-ignition",
+     "roomId": "energy",
+     "year": "2022–2026",
+     "era": "historical",
+     "title": {
+      "en": "Laboratory Fusion Ignition Milestones",
+      "fr": "Premières Ignitions de Fusion Nucléaire"
+     },
+     "tagline": {
+      "en": "Proving net energy gain from fusing hydrogen isotopes on Earth.",
+      "fr": "Démonstration du gain énergétique net par fusion d’isotopes d’hydrogène."
+     },
+     "description": {
+      "en": "Both inertial laser confinement (NIF) and high-temperature superconducting tokamaks shattered plasma duration and energy gain records in the early 2020s.",
+      "fr": "Le confinement inertiel par laser et les tokamaks supraconducteurs ont battu les records de durée de plasma et de rendement net."
+     },
+     "breakthrough": {
+      "en": "Repeated Q > 1 net energy reactions unlocked private & public fusion grids.",
+      "fr": "Des réactions répétées à gain net Q > 1 ont ouvert la voie aux réacteurs commerciaux."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Milestone",
+        "fr": "Jalon"
+       },
+       "value": "Dec 2022+"
+      },
+      {
+       "label": {
+        "en": "Reaction",
+        "fr": "Réaction"
+       },
+       "value": "Deuterium-Tritium"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "Historical Fact"
+      }
+     ]
+    },
+    {
+     "id": "eng-arcology",
+     "roomId": "energy",
+     "year": "2033–2046",
+     "era": "future",
+     "title": {
+      "en": "Orbital Solar & Carbon-to-Graphene Towers",
+      "fr": "Solaire Orbital & Tours Carbone-Graphène"
+     },
+     "tagline": {
+      "en": "Capturing atmospheric CO₂ and converting it into ultra-strong building materials.",
+      "fr": "Capturer le CO₂ atmosphérique pour le transformer en matériaux de construction ultra-légers."
+     },
+     "description": {
+      "en": "Fictional 2046 Concept: Powered by compact fusion and microwave orbital solar beams, vertical eco-towers draw down excess carbon and turn it into graphene structural trusses.",
+      "fr": "Concept Fictif 2046 : Alimentées par la fusion compacte, des tours écologiques transforment le carbone atmosphérique excédentaire en structures de graphène."
+     },
+     "breakthrough": {
+      "en": "Cities act as net carbon sinks and self-cooling living ecosystems.",
+      "fr": "Les villes deviennent des puits de carbone nets et des écosystèmes auto-rafraîchissants."
+     },
+     "specs": [
+      {
+       "label": {
+        "en": "Horizon",
+        "fr": "Horizon"
+       },
+       "value": "2036–2046"
+      },
+      {
+       "label": {
+        "en": "Output",
+        "fr": "Produit"
+       },
+       "value": "Carbon-Negative Concrete"
+      },
+      {
+       "label": {
+        "en": "Status",
+        "fr": "Statut"
+       },
+       "value": "2046 Fiction"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "timeline": [
+  {
+   "id": "tl-2007",
+   "year": 2007,
+   "era": "historical",
+   "category": "ai",
+   "title": {
+    "en": "Pocket Supercomputing & Multi-Touch Era",
+    "fr": "Ère du Smartphone & Calcul de Poche"
+   },
+   "summary": {
+    "en": "Capacitive multi-touch smartphones united the web, sensors, and personal computing in every pocket.",
+    "fr": "Les smartphones multi-touch capacitifs ont réuni le web, les capteurs et l’informatique personnelle dans chaque poche."
+   },
+   "details": {
+    "en": "In 2007, mobile computing transformed from keypad phones into pocket-sized networked computers with app ecosystems, GPS, and always-on connectivity—laying the human-interface groundwork for modern AI assistants.",
+    "fr": "En 2007, l’informatique mobile est passée des téléphones à clavier aux ordinateurs de poche connectés avec GPS et écosystèmes applicatifs, posant les bases des assistants intelligents actuels."
+   },
+   "impactMetric": {
+    "en": "5B+ connected personal devices worldwide",
+    "fr": "Plus de 5 milliards d’appareils connectés"
+   },
+   "origin": {
+    "en": "Silicon Valley & Global Mobile Ecosystem",
+    "fr": "Silicon Valley & Écosystème Mobile Mondial"
+   }
+  },
+  {
+   "id": "tl-2008",
+   "year": 2008,
+   "era": "historical",
+   "category": "energy",
+   "title": {
+    "en": "Large Hadron Collider First Beam",
+    "fr": "Premier Faisceau du Grand Collisionneur (LHC)"
+   },
+   "summary": {
+    "en": "Humanity activated the largest particle physics laboratory ever constructed beneath the Franco-Swiss border.",
+    "fr": "L’humanité a activé le plus grand accélérateur de particules jamais construit sous la frontière franco-suisse."
+   },
+   "details": {
+    "en": "Spanning a 27-kilometer superconducting ring at CERN, the LHC united thousands of physicists from over 100 nations to probe the fundamental structure of matter and energy.",
+    "fr": "Sur un anneau supraconducteur de 27 kilomètres au CERN, le LHC a fédéré des milliers de chercheurs de plus de 100 pays pour sonder la structure fondamentale de la matière."
+   },
+   "impactMetric": {
+    "en": "27 km superconducting ring • 100+ nations",
+    "fr": "Anneau supraconducteur de 27 km • 100+ nations"
+   },
+   "origin": {
+    "en": "CERN, Geneva / Pays de Gex",
+    "fr": "CERN, Genève / Pays de Gex"
+   }
+  },
+  {
+   "id": "tl-2012",
+   "year": 2012,
+   "era": "historical",
+   "category": "ai",
+   "title": {
+    "en": "Higgs Boson & Deep Neural Networks",
+    "fr": "Boson de Higgs & Essor du Deep Learning"
+   },
+   "summary": {
+    "en": "A dual milestone: CERN confirmed the Higgs boson while GPU-accelerated deep neural networks sparked modern AI.",
+    "fr": "Double percée : confirmation du boson de Higgs au CERN et révolution des réseaux de neurones profonds sur GPU."
+   },
+   "details": {
+    "en": "In July 2012, ATLAS and CMS announced the discovery of the Higgs boson. Months later, AlexNet shattered computer vision benchmarks using GPUs, igniting the deep learning revolution.",
+    "fr": "En juillet 2012, ATLAS et CMS ont annoncé la découverte du boson de Higgs. Quelques mois plus tard, AlexNet pulvérisait les records de vision par ordinateur grâce aux GPU."
+   },
+   "impactMetric": {
+    "en": "Standard Model completed • 10x AI vision leap",
+    "fr": "Modèle Standard complété • Bond de l’IA visuelle"
+   },
+   "origin": {
+    "en": "CERN & University of Toronto",
+    "fr": "CERN & Université de Toronto"
+   }
+  },
+  {
+   "id": "tl-2015",
+   "year": 2015,
+   "era": "historical",
+   "category": "space",
+   "title": {
+    "en": "Gravitational Waves & Reusable Rockets",
+    "fr": "Ondes Gravitationnelles & Fusées Réutilisables"
+   },
+   "summary": {
+    "en": "LIGO heard spacetime ripple from colliding black holes, while orbital rocket boosters landed back on Earth.",
+    "fr": "LIGO a détecté les ondes gravitationnelles et les premiers étages orbitaux ont atterri verticalement sur Terre."
+   },
+   "details": {
+    "en": "For the first time, humanity observed the universe via gravitational waves predicted a century earlier, and SpaceX achieved the first orbital-class booster landing—dramatically lowering launch costs.",
+    "fr": "Pour la première fois, l’humanité a écouté l’univers grâce aux ondes gravitationnelles tandis que SpaceX réussissait le premier atterrissage d’un propulseur orbital."
+   },
+   "impactMetric": {
+    "en": "10x launch cost reduction trajectory",
+    "fr": "Réduction majeure du coût d’accès à l’orbite"
+   },
+   "origin": {
+    "en": "LIGO Observatories & Cape Canaveral",
+    "fr": "Observatoires LIGO & Cap Canaveral"
+   }
+  },
+  {
+   "id": "tl-2017",
+   "year": 2017,
+   "era": "historical",
+   "category": "ai",
+   "title": {
+    "en": "Transformer Architecture Unveiled",
+    "fr": "Invention de l’Architecture Transformer"
+   },
+   "summary": {
+    "en": "Self-attention neural networks unlocked scalable language, code, and multimodal foundation models.",
+    "fr": "Les mécanismes d’auto-attention ont débloqué les grands modèles de langage, de code et multimodaux."
+   },
+   "details": {
+    "en": "The paper \"Attention Is All You Need\" introduced the Transformer architecture, replacing sequential bottlenecks with parallel attention and enabling the entire generative AI era.",
+    "fr": "L’article « Attention Is All You Need » a introduit l’architecture Transformer, permettant l’entraînement massif en parallèle et l’essor des IA génératives."
+   },
+   "impactMetric": {
+    "en": "Foundation of modern LLMs & multimodal AI",
+    "fr": "Socle de tous les grands modèles d’IA modernes"
+   },
+   "origin": {
+    "en": "AI Research Labs",
+    "fr": "Laboratoires de Recherche en IA"
+   }
+  },
+  {
+   "id": "tl-2020",
+   "year": 2020,
+   "era": "historical",
+   "category": "medicine",
+   "title": {
+    "en": "mRNA Vaccines & AlphaFold Biology",
+    "fr": "Vaccins à ARNm & AlphaFold en Biologie"
+   },
+   "summary": {
+    "en": "Programmable mRNA medicine arrived in record time while AI solved the 50-year protein-folding challenge.",
+    "fr": "La médecine programmable à ARNm est née en un temps record pendant qu’une IA résolvait le repliement des protéines."
+   },
+   "details": {
+    "en": "2020 proved that biological instructions could be engineered like software with mRNA therapeutics, while DeepMind’s AlphaFold predicted 3D protein structures at atomic accuracy.",
+    "fr": "2020 a prouvé que la biologie pouvait être programmée via l’ARNm, tandis qu’AlphaFold prédisait la structure 3D des protéines avec une précision atomique."
+   },
+   "impactMetric": {
+    "en": "200M+ protein structures mapped",
+    "fr": "Plus de 200 millions de protéines modélisées"
+   },
+   "origin": {
+    "en": "Global Biotech & London AI Research",
+    "fr": "Biotech Mondiale & Recherche IA à Londres"
+   }
+  },
+  {
+   "id": "tl-2022",
+   "year": 2022,
+   "era": "historical",
+   "category": "space",
+   "title": {
+    "en": "James Webb Deep Field & Fusion Ignition",
+    "fr": "Images du Télescope James Webb & Ignition Fusion"
+   },
+   "summary": {
+    "en": "JWST revealed galaxies from cosmic dawn, and NIF achieved controlled fusion ignition in the laboratory.",
+    "fr": "Le télescope JWST a dévoilé l’aube cosmique et le NIF a franchi le seuil d’ignition par fusion nucléaire."
+   },
+   "details": {
+    "en": "Orbiting at Lagrange Point L2, the James Webb Space Telescope peered back over 13 billion years. Weeks later, Lawrence Livermore achieved net target energy gain (>1.5x) via laser fusion.",
+    "fr": "En orbite au point L2, le télescope James Webb a observé des galaxies âgées de plus de 13 milliards d’années, suivi par un gain énergétique net historique en fusion inertielle."
+   },
+   "impactMetric": {
+    "en": "13.5B light-years imaged • Q > 1.5 fusion gain",
+    "fr": "13,5 Md d’années-lumière • Gain fusion Q > 1,5"
+   },
+   "origin": {
+    "en": "L2 Orbit (NASA/ESA/CSA) & Livermore",
+    "fr": "Orbite L2 (NASA/ESA/ASC) & Livermore"
+   }
+  },
+  {
+   "id": "tl-2023",
+   "year": 2023,
+   "era": "historical",
+   "category": "medicine",
+   "title": {
+    "en": "First Approved CRISPR Gene Therapy",
+    "fr": "Première Thérapie Génique CRISPR Approuvée"
+   },
+   "summary": {
+    "en": "Precision DNA editing transitioned from laboratory discovery to life-changing clinical cure.",
+    "fr": "L’édition génétique de précision est passée du laboratoire à des traitements cliniques curatifs approuvés."
+   },
+   "details": {
+    "en": "Regulatory agencies approved Casgevy, the first CRISPR-Cas9 gene-editing therapy treating sickle cell disease and beta-thalassemia, ushering in programmable genetic medicine.",
+    "fr": "Les autorités sanitaires ont autorisé Casgevy, première thérapie CRISPR-Cas9 contre la drépanocytose et la bêta-thalassémie, ouvrant l’ère de la médecine génomique."
+   },
+   "impactMetric": {
+    "en": "Curative DNA editing enters clinics",
+    "fr": "L’édition de l’ADN entre en clinique"
+   },
+   "origin": {
+    "en": "Global Genomic Medicine Consortia",
+    "fr": "Consortiums de Médecine Génomique"
+   }
+  },
+  {
+   "id": "tl-2025",
+   "year": 2025,
+   "era": "historical",
+   "category": "robotics",
+   "title": {
+    "en": "Embodied Robotics & Clean Grid Surge",
+    "fr": "Robotique Incarnée & Essor des Réseaux Propres"
+   },
+   "summary": {
+    "en": "Bipedal robots paired with vision-language-action models entered real-world logistics and labs.",
+    "fr": "Les robots bipèdes dotés de modèles vision-langage-action ont intégré la logistique et les laboratoires."
+   },
+   "details": {
+    "en": "Advances in tactile sensors, high-torque actuators, and multimodal control allowed dexterous robots to collaborate safely alongside humans while global solar + battery storage reached record deployment.",
+    "fr": "Les capteurs tactiles et le contrôle multimodal ont permis aux robots dextres de collaborer avec l’humain, tandis que le solaire couplé aux batteries battait des records mondiaux."
+   },
+   "impactMetric": {
+    "en": "Dexterous human-robot teamwork + record renewables",
+    "fr": "Coopération humain-robot + record renouvelable"
+   },
+   "origin": {
+    "en": "Global Robotics & Clean-Tech Hubs",
+    "fr": "Pôles Mondiaux de Robotique & Clean-Tech"
+   }
+  },
+  {
+   "id": "tl-2026",
+   "year": 2026,
+   "era": "historical",
+   "category": "ai",
+   "title": {
+    "en": "La Nuit de l'Info 20th Edition & Autonomous Science",
+    "fr": "La Nuit de l'Info 20e Édition & Science Autonome"
+   },
+   "summary": {
+    "en": "Our present anchor year: agentic AI, collaborative software builders, and the launch of the 2046 Chronicle.",
+    "fr": "Notre année d’ancrage : IA agentique, créateurs de logiciels collaboratifs et ouverture de la Chronique 2046."
+   },
+   "details": {
+    "en": "In 2026, thousands of student engineers gather for the 20th Edition of La Nuit de l’Info—coinciding with global open science platforms, Artemis lunar preparations, and the symbolic voyage to 2046.",
+    "fr": "En 2026, des milliers d’étudiants et ingénieurs se réunissent pour la 20e édition de La Nuit de l’Info, à l’aube des missions lunaires et du grand voyage symbolique vers 2046."
+   },
+   "impactMetric": {
+    "en": "20th Edition Benchmark • Bridge to 2046",
+    "fr": "20e Édition Historique • Pont vers 2046"
+   },
+   "origin": {
+    "en": "France & International University Campuses",
+    "fr": "France & Campus Universitaires Internationaux"
+   }
+  },
+  {
+   "id": "tl-2028",
+   "year": 2028,
+   "era": "future",
+   "category": "energy",
+   "title": {
+    "en": "Neuro-Symbolic Smart Energy Grids",
+    "fr": "Réseaux Énergétiques Neuro-Symboliques"
+   },
+   "summary": {
+    "en": "City-scale AI orchestrators balance solar, wind, and vehicle-to-grid batteries in sub-millisecond cycles.",
+    "fr": "Des orchestrateurs IA urbains équilibrent solaire, éolien et batteries V2G en moins d’une milliseconde."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: By 2028, metropolitan power grids eliminated peak fossil plants through predictive swarm routing across millions of distributed residential batteries.",
+    "fr": "Archive Fictive 2046 : Dès 2028, les métropoles ont supprimé les centrales fossiles d’appoint grâce au routage prédictif distribué sur des millions de batteries."
+   },
+   "impactMetric": {
+    "en": "94% urban grid renewable synchronization",
+    "fr": "94 % de synchronisation renouvelable urbaine"
+   },
+   "origin": {
+    "en": "European & Mediterranean Smart Grid Network",
+    "fr": "Réseau Énergétique Intelligent Euro-Méditerranéen"
+   }
+  },
+  {
+   "id": "tl-2030",
+   "year": 2030,
+   "era": "future",
+   "category": "space",
+   "title": {
+    "en": "Concordia Lunar South Pole Base",
+    "fr": "Base Lunaire Permanente Concordia"
+   },
+   "summary": {
+    "en": "Continuous human-robotic research outpost powered by polar sunlight and ice-extracted water.",
+    "fr": "Avant-poste permanent humain-robotique alimenté par l’ensoleillement polaire et l’eau extraite des cratères."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Regolith 3D-printed radiation shields and modular inflatable habitats enabled crews of 24 scientists to live year-round on the Shackleton Rim.",
+    "fr": "Archive Fictive 2046 : Des dômes imprimés en régolithe et modules pressurisés ont permis à 24 scientifiques de résider toute l’année sur le bord du cratère Shackleton."
+   },
+   "impactMetric": {
+    "en": "First permanent off-world research town",
+    "fr": "Première cité scientifique extra-terrestre"
+   },
+   "origin": {
+    "en": "Shackleton Crater Rim, Moon",
+    "fr": "Cratère Shackleton, Pôle Sud Lunaire"
+   }
+  },
+  {
+   "id": "tl-2033",
+   "year": 2033,
+   "era": "future",
+   "category": "energy",
+   "title": {
+    "en": "Compact High-Field Fusion Reactors",
+    "fr": "Réacteurs à Fusion Compacts Haute-Intensité"
+   },
+   "summary": {
+    "en": "High-temperature superconducting magnets shrink stellarators into zero-carbon municipal power plants.",
+    "fr": "Les aimants supraconducteurs à haute température réduisent la fusion à l’échelle de centrales urbaines."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Compact fusion units began supplying steady baseload clean electricity and green hydrogen to coastal desalination plants and industrial hubs.",
+    "fr": "Archive Fictive 2046 : Des unités de fusion compactes ont commencé à alimenter en électricité propre continue des usines de dessalement et des éco-industries."
+   },
+   "impactMetric": {
+    "en": "Zero-carbon baseload • 1 kg fuel = 10 GWh",
+    "fr": "Énergie continue sans carbone • Rendement record"
+   },
+   "origin": {
+    "en": "International Fusion Alliance",
+    "fr": "Alliance Internationale pour la Fusion"
+   }
+  },
+  {
+   "id": "tl-2035",
+   "year": 2035,
+   "era": "future",
+   "category": "medicine",
+   "title": {
+    "en": "Bioprinted Organs & Nanobot Diagnostics",
+    "fr": "Organes Bio-Imprimés & Diagnostics Nanorobotiques"
+   },
+   "summary": {
+    "en": "Patient-derived stem cell printers and biodegradable bloodstream nanosensors end transplant waiting lists.",
+    "fr": "La bio-impression cellulaire personnalisée et les nanocapteurs sanguins suppriment les listes d’attente de greffes."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Hospitals deployed microfluidic bioprinters producing vascularized tissues tailored to a patient’s own DNA—eliminating organ rejection.",
+    "fr": "Archive Fictive 2046 : Les hôpitaux ont déployé des bio-imprimantes créant des tissus vascularisés issus de l’ADN du patient, supprimant tout risque de rejet."
+   },
+   "impactMetric": {
+    "en": "Zero-rejection personalized organ synthesis",
+    "fr": "Synthèse d’organes sur mesure sans rejet"
+   },
+   "origin": {
+    "en": "Bio-Regenerative Institutes",
+    "fr": "Instituts de Médecine Régénérative"
+   }
+  },
+  {
+   "id": "tl-2038",
+   "year": 2038,
+   "era": "future",
+   "category": "ai",
+   "title": {
+    "en": "Universal Symbiotic Knowledge Translators",
+    "fr": "Traducteurs Cognitifs Symbiotiques Universels"
+   },
+   "summary": {
+    "en": "Non-invasive photonic wearables translate 6,000+ languages and cultural nuances in real time.",
+    "fr": "Des interfaces photoniques non invasives traduisent plus de 6 000 langues et nuances culturelles en direct."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Language barriers vanished in classrooms, clinics, and diplomacy through ultra-low-power spatial audio and holographic subtitles.",
+    "fr": "Archive Fictive 2046 : Les barrières linguistiques ont disparu dans les écoles, hôpitaux et sommets grâce au sous-titrage holographique et à l’audio spatial."
+   },
+   "impactMetric": {
+    "en": "6,000+ dialects & sign languages bridged",
+    "fr": "Plus de 6 000 dialectes et langues des signes reliés"
+   },
+   "origin": {
+    "en": "UNESCO Open Linguistic Commons",
+    "fr": "Communs Linguistiques Ouverts UNESCO"
+   }
+  },
+  {
+   "id": "tl-2040",
+   "year": 2040,
+   "era": "future",
+   "category": "space",
+   "title": {
+    "en": "Ares Haven: First Mars Bio-Dome Settlement",
+    "fr": "Ares Haven : Premier Bio-Dôme Habité sur Mars"
+   },
+   "summary": {
+    "en": "Nuclear-thermal transit cruisers cut Mars travel to 90 days, establishing the first agricultural domes.",
+    "fr": "La propulsion nucléo-thermique ramène le voyage vers Mars à 90 jours et fonde les premiers dômes agricoles."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Autonomous robotic builders spent two years assembling pressurized glass-basalt domes in Jezero Crater before the arrival of 40 international explorers.",
+    "fr": "Archive Fictive 2046 : Des robots bâtisseurs autonomes ont érigé des dômes en verre basaltique dans le cratère Jezero avant l’arrivée de 40 explorateurs."
+   },
+   "impactMetric": {
+    "en": "90-day Mars transit • Closed-loop crops",
+    "fr": "Transit Mars en 90 jours • Agriculture en boucle fermée"
+   },
+   "origin": {
+    "en": "Jezero Basin, Mars",
+    "fr": "Bassin Jezero, Mars"
+   }
+  },
+  {
+   "id": "tl-2043",
+   "year": 2043,
+   "era": "future",
+   "category": "robotics",
+   "title": {
+    "en": "Ecological Restoration Robot Swarms",
+    "fr": "Essaims Robotiques de Restauration Écologique"
+   },
+   "summary": {
+    "en": "Solar-powered micro-robots re-seed coral reefs, monitor biodiversity, and clean deep ocean microplastics.",
+    "fr": "Des essaims solaires réensemencent les récifs coralliens et filtrent les microplastiques océaniques."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Bio-inspired amphibious swarms worked autonomously across oceans and arid belts, accelerating ecosystem recovery by a factor of ten.",
+    "fr": "Archive Fictive 2046 : Des essaims amphibies bio-inspirés ont accéléré par dix la régénération des récifs et des forêts côtières."
+   },
+   "impactMetric": {
+    "en": "180M hectares reforested & reefs stabilized",
+    "fr": "180 M d’hectares reboisés & récifs stabilisés"
+   },
+   "origin": {
+    "en": "Global Biosphere Restoration Corps",
+    "fr": "Corps Mondial de Restauration de la Biosphère"
+   }
+  },
+  {
+   "id": "tl-2046",
+   "year": 2046,
+   "era": "future",
+   "category": "ai",
+   "title": {
+    "en": "The Symbiotic Horizon & 2026 Return Signal",
+    "fr": "L’Horizon Symbiotique & Signal de Retour vers 2026"
+   },
+   "summary": {
+    "en": "Humanity achieves net-negative carbon, planetary education access, and sends this archive back to 2026.",
+    "fr": "L’humanité atteint la neutralité carbone négative, l’éducation universelle et transmet cette archive vers 2026."
+   },
+   "details": {
+    "en": "Fictional 2046 Archive: Forty years after 2006, technology serves human dignity and ecological balance. This Humanity Museum capsule was transmitted to inspire the 20th Nuit de l’Info generation.",
+    "fr": "Archive Fictive 2046 : Quarante ans après 2006, la technologie sert la dignité humaine et la biosphère. Cette capsule muséale a été envoyée pour inspirer la génération de la 20e Nuit de l’Info."
+   },
+   "impactMetric": {
+    "en": "Net-negative carbon • 100% open knowledge",
+    "fr": "Bilan carbone négatif • Savoir ouvert universel"
+   },
+   "origin": {
+    "en": "Earth Orbital Commons — Year 2046",
+    "fr": "Communs Orbitaux Terrestres — An 2046"
+   }
+  }
+ ],
+ "future": [
+  {
+   "id": "fg-holo-mesh",
+   "year": "2046",
+   "domain": "holography",
+   "title": {
+    "en": "AeroHolo Spatial Interfaces",
+    "fr": "Interfaces Spatiales AeroHolo"
+   },
+   "subtitle": {
+    "en": "Screenless Volumetric Light-Field Workspaces",
+    "fr": "Espaces de travail volumétriques sans écran"
+   },
+   "description": {
+    "en": "Acoustic-optical plasma emitters project crisp, touch-responsive 3D holograms directly into open air—replacing glass screens across architecture studios, classrooms, and surgical theaters.",
+    "fr": "Des émetteurs acousto-optiques projettent des hologrammes 3D tactiles directement dans l’air, remplaçant les écrans de verre dans les écoles et blocs opératoires."
+   },
+   "howItWorks": {
+    "en": "Ultrasonic phased arrays create gentle tactile pressure feedback on your fingertips as you sculpt light-field models.",
+    "fr": "Des matrices ultrasoniques génèrent un retour haptique au bout des doigts lors de la manipulation des modèles lumineux."
+   },
+   "specBadge": {
+    "en": "8K Volumetric Light-Field",
+    "fr": "Champ Lumineux 8K"
+   },
+   "impactScore": 96
+  },
+  {
+   "id": "fg-maglev-pods",
+   "year": "2044",
+   "domain": "transport",
+   "title": {
+    "en": "SkyLink Autonomous Maglev Pods",
+    "fr": "Capsules Maglev Autonomes SkyLink"
+   },
+   "subtitle": {
+    "en": "Zero-Emission Magnetic Urban Transit",
+    "fr": "Mobilité urbaine magnétique zéro émission"
+   },
+   "description": {
+    "en": "Whisper-quiet magnetic pods glide along elevated translucent guideways and seamless underground tubes, dynamically coupling into aerodynamic convoys at 450 km/h.",
+    "fr": "Des capsules magnétiques silencieuses glissent sur des voies aériennes translucides et s’assemblent en convois aérodynamiques à 450 km/h."
+   },
+   "howItWorks": {
+    "en": "Superconducting induction coils recover 92% of braking kinetic energy back into the city microgrid.",
+    "fr": "Des bobines supraconductrices récupèrent 92 % de l’énergie de freinage vers le micro-réseau urbain."
+   },
+   "specBadge": {
+    "en": "450 km/h • Zero Friction",
+    "fr": "450 km/h • Zéro Friction"
+   },
+   "impactScore": 94
+  },
+  {
+   "id": "fg-living-cities",
+   "year": "2045",
+   "domain": "cities",
+   "title": {
+    "en": "Symbiopolis Intelligent Arcologies",
+    "fr": "Arcologies Intelligentes Symbiopolis"
+   },
+   "subtitle": {
+    "en": "Climate-Positive Vertical Forest Districts",
+    "fr": "Quartiers verticaux à énergie et biodiversité positives"
+   },
+   "description": {
+    "en": "Neighborhoods breathe like living organisms: photosynthetic glass facades generate electricity, rainwater cascades through vertical farms, and AI microclimates cool streets naturally.",
+    "fr": "Des quartiers respirent comme des organismes vivants : façades photosynthétiques, fermes verticales intégrées et microclimats régulés par l’IA."
+   },
+   "howItWorks": {
+    "en": "Mycelium-graphene composite panels self-seal micro-cracks while hosting vertical hydroponic food corridors.",
+    "fr": "Des panneaux composites mycélium-graphène s’auto-réparent tout en abritant des corridors hydroponiques."
+   },
+   "specBadge": {
+    "en": "+140% Surplus Clean Energy",
+    "fr": "+140 % d’Énergie Propre"
+   },
+   "impactScore": 98
+  },
+  {
+   "id": "fg-empathic-robotics",
+   "year": "2046",
+   "domain": "robotics",
+   "title": {
+    "en": "AURA Bio-Symbiotic Robotic Guardians",
+    "fr": "Gardiens Robotiques Bio-Symbiotiques AURA"
+   },
+   "subtitle": {
+    "en": "Soft-Actuated Care & Disaster-Rescue Partners",
+    "fr": "Partenaires souples de soin et de sauvetage"
+   },
+   "description": {
+    "en": "Equipped with omni-directional optical skin and swarm coordination, AURA units navigate collapsed terrain after storms and gently assist elderly citizens with daily mobility.",
+    "fr": "Dotés d’une peau optique sensible et d’une coordination en essaim, les robots AURA secourent lors de catastrophes et accompagnent les personnes âgées."
+   },
+   "howItWorks": {
+    "en": "Neuromorphic edge chips process tactile feedback in 0.4 milliseconds without requiring cloud connectivity.",
+    "fr": "Des puces neuromorphiques locales traitent le toucher en 0,4 milliseconde sans dépendre du cloud."
+   },
+   "specBadge": {
+    "en": "0.4 ms Tactile Reflex",
+    "fr": "Réflexe Tactile 0,4 ms"
+   },
+   "impactScore": 95
+  }
+ ]
+}

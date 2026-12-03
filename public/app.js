@@ -25,7 +25,7 @@ const memoryBar = (m) =>
   <div class="memory-bar" role="progressbar" aria-label="Mémoire du souvenir" aria-valuenow="${m}" aria-valuemin="0" aria-valuemax="100"><span style="width:${m}%"></span></div></div>`;
 const card = (e) => `<li class="card">
   <a class="stretch" href="#/expo/${esc(e.id)}"><h3>${esc(e.title)}</h3></a>
-  <div>${typeTag(e.type)} <span class="meta">${esc(e.year)}</span></div>
+  <div>${typeTag(e.type)} <span class="meta">${esc(e.yearLabel ?? e.year)}</span></div>
   ${memoryBar(e.memory)}
 </li>`;
 
@@ -83,9 +83,12 @@ const pages = {
     return `<p><a href="#/salle/${esc(e.room)}">← ${esc(e.roomName)}</a></p>
       <article class="panel">
         <h1>${esc(e.title)}</h1>
-        <p>${typeTag(e.type)} <span class="meta">${esc(e.year)} · ${esc(e.roomName)}${e.proposedBy ? ` · proposé par ${esc(e.proposedBy)}` : ""}</span></p>
+        <p>${typeTag(e.type)} <span class="meta">${esc(e.yearLabel ?? e.year)} · ${esc(e.roomName)}${e.proposedBy ? ` · proposé par ${esc(e.proposedBy)}` : ""}</span></p>
         ${memoryBar(e.memory)}
-        <p class="${fading ? "fading" : ""}" style="font-size:1.15rem">${esc(e.summary)}</p>
+        <p class="${fading ? "fading" : ""}" style="font-size:1.15rem"><strong>${esc(e.summary)}</strong></p>
+        <p class="${fading ? "fading" : ""}">${esc(e.details)}</p>
+        ${e.facts?.length ? `<ul>${e.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+        ${e.museumUrl ? `<p><a class="btn primary" href="${esc(e.museumUrl)}">Voir dans le musée ↗</a></p>` : ""}
         ${e.testimonies?.length ? `<h2>Témoignages de voyageurs</h2><ul>${e.testimonies.map((t) => `<li>« ${esc(t.testimony)} » — <em>${esc(t.author)}</em></li>`).join("")}</ul>` : ""}
       </article>
       ${e.memory != null ? `<section class="panel"><h2>Restaurer ce souvenir</h2>

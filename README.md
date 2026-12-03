@@ -7,7 +7,8 @@ Il se visite **à pied** (le site web) **ou avec n'importe quelle IA** grâce à
 
 | | |
 |---|---|
-| 🌐 Site | `https://musee-reussites.onrender.com` |
+| 🏛️ Site du sujet national (React) | https://humanity-museum-2046.onrender.com ([code](https://github.com/majdoubmohamedrayen-maker/humanity-museum-2046)) |
+| 🌐 Portail MCP + API + Nova | `https://musee-reussites.onrender.com` |
 | 🤖 Serveur MCP (Streamable HTTP) | `https://musee-reussites.onrender.com/mcp` |
 | 🔑 Clé visiteur (démo publique) | `visiteur-nuit-2026` |
 | 🔐 Clé conservateur | fournie au jury dans le rendu |
@@ -65,7 +66,7 @@ On change d'IA avec une variable d'environnement, sans toucher au code : c'est l
 | `archive_exhibit` | Retirer une exposition, **avec confirmation humaine** | conservateur, destructif |
 | `confirm_action` | Valider une action sensible avec le code tapé par l'humain | conservateur |
 
-Les outils et le site utilisent **la même couche de données** ([`src/data.js`](src/data.js)) : ce que fait l'IA apparaît immédiatement sur le site, et inversement.
+**Branché sur le vrai site du sujet national** : le contenu (5 salles, 15 expositions, frise de 18 dates, 4 concepts du futur, bilingue FR/EN) est importé directement depuis le code du site React par [`scripts/sync-museum.mjs`](scripts/sync-museum.mjs). Chaque réponse de l'IA contient un lien `#exhibit=<id>` qui **ouvre l'exposition sur le site**, et le site intègre le guide Nova via une seule ligne : `<script src="https://musee-reussites.onrender.com/widget.js">` (Shadow DOM, aucun conflit de style).
 
 ### ✨ L'idée en plus : les souvenirs qui s'effacent
 Les expositions d'après 2026 sont des souvenirs du futur. Leur **mémoire baisse avec le temps** et, sous 30 %, leur texte se **brouille** (« … »).
