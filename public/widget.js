@@ -20,9 +20,9 @@
   root.innerHTML = `<style>
     :host { all: initial; }
     * { box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }
-    .fab { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000; border: 1px solid #22d3ee88; background: linear-gradient(135deg,#0891b2,#7c3aed); color: #fff; font-weight: 700; font-size: 15px; padding: 13px 18px; border-radius: 999px; cursor: pointer; box-shadow: 0 0 24px #22d3ee55; }
+    .fab { position: fixed; left: 18px; bottom: 18px; z-index: 2147483000; border: 1px solid #22d3ee88; background: linear-gradient(135deg,#0891b2,#7c3aed); color: #fff; font-weight: 700; font-size: 15px; padding: 13px 18px; border-radius: 999px; cursor: pointer; box-shadow: 0 0 24px #22d3ee55; }
     .fab:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #67e8f9; outline-offset: 2px; }
-    .panel { position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; width: min(410px, calc(100vw - 24px)); height: min(600px, calc(100vh - 24px)); display: flex; flex-direction: column; background: #070b1a; color: #e2e8f0; border: 1px solid #22d3ee55; border-radius: 18px; box-shadow: 0 10px 50px #000c, 0 0 30px #22d3ee33; }
+    .panel { position: fixed; left: 12px; bottom: 12px; z-index: 2147483645; width: min(410px, calc(100vw - 24px)); height: min(600px, calc(100vh - 24px)); display: flex; flex-direction: column; background: #070b1a; color: #e2e8f0; border: 1px solid #22d3ee55; border-radius: 18px; box-shadow: 0 10px 50px #000c, 0 0 30px #22d3ee33; }
     .panel[hidden], .fab[hidden], .sug[hidden] { display: none; }
     header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #22d3ee33; }
     h2 { margin: 0; font-size: 14px; font-weight: 700; color: #67e8f9; letter-spacing: .02em; }
@@ -68,9 +68,11 @@
     const html = esc(text)
       .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
       .replace(/`([^`\n]+)`/g, "<code>$1</code>")
-      .replace(/(https?:\/\/[^\s<)]+?)([.,;!?]?)(?=\s|$|<)/g, (m, u, p) => {
-        const same = u.startsWith(location.origin);
-        return `<a href="${u}"${same ? "" : ' target="_blank" rel="noopener"'}>${u.replace(/^https?:\/\//, "")}</a>${p}`;
+      // Markdown links [title](url) or bare URLs, in one pass so a URL is never linked twice.
+      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s<)]+)\)|(https?:\/\/[^\s<)]+?)(?=[.,;!?)]*(?:\s|$|<))/g, (m, title, u1, u2) => {
+        const u = u1 || u2;
+        const same = new URL(u, location.href).origin === location.origin;
+        return `<a href="${u}"${same ? "" : ' target="_blank" rel="noopener"'}>${title || u.replace(/^https?:\/\//, "")}</a>`;
       });
     d.innerHTML = (tools.length ? `<div class="tools">${tools.map((t) => `<span>🔧 ${esc(t.name)}</span>`).join("")}</div>` : "") + html;
     log.appendChild(d);
