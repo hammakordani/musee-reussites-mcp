@@ -51,9 +51,16 @@ app.post("/api/exhibits/:id/memory", rateLimit(20), (req, res) => {
 });
 app.post("/api/chat", chatHandler);
 app.get("/healthz", (req, res) => res.send("ok"));
+app.get("/api/version", (req, res) =>
+  res.json({ commit: (process.env.RENDER_GIT_COMMIT || "local").slice(0, 7), chat: chatEnabled(), mcpSessions: sessions.size })
+);
 
 // ---------------- MCP endpoint (stateful sessions → enables elicitation) ----------------
-const sessions = new Map(); // sessionId -> { transport, role }
+const sessions = new Map(); // sessionId -> { transport, role, lastSeen }
+const SESSION_IDLE_MS = 30 * 60 * 1000;
+setInterval(() => {
+  for (const [id, s] of sessions) if (Date.now() - s.lastSeen > SESSION_IDLE_MS) { sessions.delete(id); s.transport.close().catch(() => {}); }
+}, 60_000).unref();
 
 app.post("/mcp", rateLimit(), requireApiKey, async (req, res) => {
   try {
@@ -68,12 +75,13 @@ app.post("/mcp", rateLimit(), requireApiKey, async (req, res) => {
       }
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => randomUUID(),
-        onsessioninitialized: (id) => sessions.set(id, { transport, role: req.role }),
+        onsessioninitialized: (id) => sessions.set(id, { transport, role: req.role, lastSeen: Date.now() }),
       });
       transport.onclose = () => transport.sessionId && sessions.delete(transport.sessionId);
       await buildMcpServer({ role: req.role }).connect(transport);
       s = { transport, role: req.role };
     }
+    s.lastSeen = Date.now();
     await s.transport.handleRequest(req, res, req.body);
   } catch (err) {
     console.error(err);

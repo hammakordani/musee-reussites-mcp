@@ -124,8 +124,14 @@ export function listProposals(status = "en_attente") {
   return db.proposals.filter((p) => p.status === status);
 }
 
+// Public audit view: personal data masked (RGPD), only what's needed to show the AI's actions.
+const PERSONAL = new Set(["name", "author", "testimony", "summary"]);
+const mask = (v) => (typeof v === "string" && v.length > 1 ? v[0] + "•".repeat(Math.min(6, v.length - 1)) : v);
 export function getAuditLog(limit = 50) {
-  return db.auditLog.slice(-limit).reverse();
+  return db.auditLog
+    .slice(-limit)
+    .reverse()
+    .map((e) => ({ ...e, args: Object.fromEntries(Object.entries(e.args || {}).map(([k, v]) => [k, PERSONAL.has(k) ? mask(v) : v])) }));
 }
 
 export function stats() {
@@ -175,6 +181,10 @@ export function createTour({ interests = [], durationMinutes = 30, profile = "st
 }
 
 export function bookVisit({ name, date, slot, people, tourId, accessibility = [] }) {
+  const d = new Date(date + "T23:59:59Z");
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== date) return { error: `Date invalide : ${date}.` };
+  if (d < new Date()) return { error: "Impossible de réserver dans le passé (même en revenant de 2046 😉)." };
+  if (d > new Date(Date.now() + 365 * 864e5)) return { error: "Réservations ouvertes sur 12 mois maximum." };
   const sameSlot = db.bookings.filter((b) => b.date === date && b.slot === slot).reduce((s, b) => s + b.people, 0);
   const CAPACITY = 30;
   if (sameSlot + people > CAPACITY) return { error: `Créneau complet (${CAPACITY - sameSlot} places restantes).` };

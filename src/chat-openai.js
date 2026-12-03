@@ -20,6 +20,19 @@ export function llmConfig() {
   };
 }
 
+// Some providers (Gemini) reject JSON-Schema keywords they don't support.
+function cleanSchema(node) {
+  if (Array.isArray(node)) return node.map(cleanSchema);
+  if (!node || typeof node !== "object") return node;
+  const out = {};
+  for (const [k, v] of Object.entries(node)) {
+    if (["$schema", "additionalProperties", "exclusiveMinimum", "exclusiveMaximum", "$ref", "$defs"].includes(k)) continue;
+    out[k] = cleanSchema(v);
+  }
+  if (out.type === "object" && !out.properties) out.properties = {};
+  return out;
+}
+
 let mcp; // shared MCP client session to our own server
 async function getMcp() {
   if (mcp) return mcp;
@@ -34,7 +47,7 @@ async function getMcp() {
   mcp = {
     client: c,
     tools: tools.map((t) => {
-      const { $schema, ...parameters } = t.inputSchema || { type: "object", properties: {} };
+      const parameters = cleanSchema(t.inputSchema || { type: "object", properties: {} });
       return { type: "function", function: { name: t.name, description: t.description, parameters } };
     }),
   };
