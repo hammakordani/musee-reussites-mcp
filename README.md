@@ -6,6 +6,12 @@
 
 Nous avons pris la question au mot. Notre serveur MCP est branché sur notre site du sujet national, *The Humanity Museum 2046*. Une IA peut y chercher, réserver, créer une visite, et surtout **vous guider en direct sur votre écran**.
 
+## ▶️ [Voir la démo en vidéo (53 s)](docs/demo.mp4)
+
+[![Voir la vidéo de démonstration](docs/demo.jpg)](docs/demo.mp4)
+
+Une vraie session Claude Code sur le site en ligne. Seuls les temps d'attente sont coupés. Voix de synthèse [Piper](https://github.com/OHF-Voice/piper1-gpl), corpus SIWIS (CC-BY 4.0).
+
 ![Claude ouvre une exposition sur l'écran du visiteur](docs/ecran-guide.png)
 
 | | |
